@@ -470,6 +470,14 @@
     "prizeTotal": "कुल इनामी राशि: {amount}",
     "elsewhere": "{name} अभी चल रहा है: इसके मैच आधिकारिक लाइव स्कोर पर देखें।",
     "newsReport": "समाचार रिपोर्ट",
-    "from": "{date} से"
+    "from": "{date} से",
+    "watchLive": "लाइव देखें",
+    "streamAt": "लाइव स्ट्रीम {time}",
+    "watching": "{n} देख रहे हैं",
+    "related": "समाचार, वीडियो और पोस्ट",
+    "kindNews": "समाचार",
+    "kindVideo": "वीडियो",
+    "kindSocial": "पोस्ट",
+    "streams": "लाइव स्ट्रीम"
   }
 }

@@ -840,3 +840,7 @@ ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS live_scores_url text CHECK (liv
 -- 010: tournaments created or kept up to date from an official calendar (worldsnooker.com).
 ALTER TABLE tournaments DROP CONSTRAINT IF EXISTS tournaments_read_method_check;
 ALTER TABLE tournaments ADD CONSTRAINT tournaments_read_method_check CHECK (read_method = ANY (ARRAY['rules','claude','admin','calendar']));
+
+-- 011: extra names a tournament goes by in news, videos and posts (e.g. "IBSF World Snooker
+-- Championships" for the Bangkok junior, masters and 6-red event), used to link them to its card.
+ALTER TABLE tournaments ADD COLUMN IF NOT EXISTS media_terms text[] NOT NULL DEFAULT '{}';

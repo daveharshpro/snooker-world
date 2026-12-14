@@ -275,3 +275,13 @@ for the News phase (`src/lib/translate.ts` is the single place to add them).
   Neon's *unpooled* URL), `YOUTUBE_API_KEY`, optional `ANTHROPIC_API_KEY`, `SNOOKER_ORG_REQUESTED_BY`.
   Variable: `SITE_URL`.
 - **Moving the data:** `pg_dump --no-owner --no-privileges "$LOCAL_URL" | psql "$NEON_UNPOOLED_URL"`.
+
+### News, videos and posts on Live scores cards (migration 011)
+
+`src/lib/live/related.ts` links items to each card on the Live scores page: an item belongs to a
+tournament when its title, summary or post text contains the tournament's name (years, seasons and
+ordinals removed) or one of its `media_terms`, and it was published from 14 days before the start to
+3 days after the end. An item naming two tournaments goes to the longer match ("German Masters", not
+"Masters"). YouTube streams on air show as **Watch live**, scheduled ones with their start time.
+Set `tournaments.media_terms` for events known by other names in the media (e.g. IBSF's Bangkok
+event is "IBSF World Snooker Championships" on IBSF TV).

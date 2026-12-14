@@ -470,6 +470,14 @@
     "prizeTotal": "કુલ ઇનામી રકમ: {amount}",
     "elsewhere": "{name} હાલ રમાઈ રહી છે: તેની મેચ સત્તાવાર લાઇવ સ્કોર પર જુઓ.",
     "newsReport": "સમાચાર અહેવાલ",
-    "from": "{date}થી"
+    "from": "{date}થી",
+    "watchLive": "લાઇવ જુઓ",
+    "streamAt": "લાઇવ સ્ટ્રીમ {time}",
+    "watching": "{n} જોઈ રહ્યા છે",
+    "related": "સમાચાર, વીડિયો અને પોસ્ટ",
+    "kindNews": "સમાચાર",
+    "kindVideo": "વીડિયો",
+    "kindSocial": "પોસ્ટ",
+    "streams": "લાઇવ સ્ટ્રીમ"
   }
 }
