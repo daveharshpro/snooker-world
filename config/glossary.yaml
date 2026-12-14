@@ -1,0 +1,27 @@
+# Snooker glossary for machine translation (starter set, Phase 1).
+# Loaded into `glossary_terms` by `npm run db:seed`. Terms are protected before
+# translation and replaced with these renderings afterwards.
+# keep_latin: true keeps the English form (acronyms, brand-like names).
+# Hindi and Marathi renderings drafted by Claude: a native speaker should
+# review them in /admin before they are relied on. Other languages follow in
+# the News phase, when translation volume starts.
+terms:
+  - { en: WPBSA, keep_latin: true }
+  - { en: IBSF, keep_latin: true }
+  - { en: ACBS, keep_latin: true }
+  - { en: BSFI, keep_latin: true }
+  - { en: WSF, keep_latin: true }
+  - { en: Q Tour, hi: क्यू टूर, mr: क्यू टूर }
+  - { en: Q School, hi: क्यू स्कूल, mr: क्यू स्कूल }
+  - { en: Triple Crown, hi: ट्रिपल क्राउन, mr: ट्रिपल क्राउन }
+  - { en: century break, hi: सेंचुरी ब्रेक, mr: सेंच्युरी ब्रेक }
+  - { en: century, hi: सेंचुरी, mr: सेंच्युरी }
+  - { en: maximum break, hi: मैक्सिमम ब्रेक, mr: मॅक्सिमम ब्रेक }
+  - { en: frame, hi: फ़्रेम, mr: फ्रेम }
+  - { en: safety, hi: सेफ़्टी, mr: सेफ्टी }
+  - { en: snooker, hi: स्नूकर, mr: स्नूकर }
+  - { en: billiards, hi: बिलियर्ड्स, mr: बिलियर्ड्स }
+  - { en: 6-red, hi: 6-रेड, mr: 6-रेड }
+  - { en: cue, hi: क्यू, mr: क्यू }
+  - { en: break, hi: ब्रेक, mr: ब्रेक }
+  - { en: entry fee, hi: प्रवेश शुल्क, mr: प्रवेश शुल्क }

@@ -1,0 +1,109 @@
+# Entry windows and tournaments found during Phase 1 research (2026-12-11).
+# `npm run db:seed` loads them into the admin REVIEW QUEUE only, as
+# "pending_review". Nothing here appears on the public site until an admin opens
+# each evidence link, checks every field, and clicks Verify.
+
+- tournament:
+    slug: 2026-27-q-tour-europe-event-six
+    name: 2026/27 Q Tour Europe, Event Six
+    level: amateur_open
+    categories: [open]
+    region: global
+    country_code: BE
+    city: Lochristi
+    venue: De Pomerans Snooker & Loungebar
+    organiser: wpbsa
+    starts_on: 2027-01-07
+    ends_on: 2027-01-10
+    timezone: Europe/Brussels
+    official_url: https://snookerscores.net/tournament-manager/202627-q-tour-event-six
+    source: wpbsa-snookerscores
+  window:
+    label: Open entry
+    closes_at: 2026-12-23T12:00:00Z
+    entry_fee_amount: 100
+    entry_fee_currency: GBP
+    eligibility: Entrants must be in good standing with their national federation (WPBSA Q Tour conditions of entry). Maximum 256 entries.
+    registration_url: https://snookerscores.net/tournament-manager/202627-q-tour-event-six/enter-player
+    source: wpbsa-snookerscores
+    source_url: https://snookerscores.net/tournament-manager/202627-q-tour-event-six
+  evidence:
+    closes_at: '"Entries will close on December 23rd 2026 12:00 GMT."'
+    entry_fee_amount: 'Entry fee shown as "100.00 Pound sterling".'
+    starts_on: 'Dates shown as "January 7th 2027 10:00 GMT" to "January 10th 2027".'
+    eligibility: >-
+      2025/26 Q Tour conditions say events are open to players in good standing with their
+      national federation. Check the 2026/27 entry pack linked on the event page.
+
+- tournament:
+    slug: 2026-27-q-tour-europe-event-seven
+    name: 2026/27 Q Tour Europe, Event Seven
+    level: amateur_open
+    categories: [open]
+    region: global
+    country_code: GB
+    city: Sheffield
+    venue: Ding Junhui Snooker Academy
+    organiser: wpbsa
+    starts_on: 2027-02-11
+    ends_on: 2027-02-14
+    timezone: Europe/London
+    official_url: https://snookerscores.net/tournament-manager/202627-q-tour-event-seven
+    source: wpbsa-snookerscores
+  window:
+    label: Open entry
+    closes_at: 2027-01-29T12:00:00Z
+    entry_fee_amount: 100
+    entry_fee_currency: GBP
+    eligibility: Entrants must be in good standing with their national federation (WPBSA Q Tour conditions of entry). Maximum 256 entries.
+    registration_url: https://snookerscores.net/tournament-manager/202627-q-tour-event-seven/enter-player
+    source: wpbsa-snookerscores
+    source_url: https://snookerscores.net/tournament-manager/202627-q-tour-event-seven
+  evidence:
+    closes_at: '"Entries will close on January 29th 2027 12:00 GMT."'
+    entry_fee_amount: 'Entry fee shown as "100.00 Pound sterling".'
+    starts_on: 'Start shown as "February 11th 2027 10:00 GMT"; end February 14th 2027.'
+
+# Found in the news; no official notice located yet. Goes to the queue as a
+# tournament without an entry window, so an admin can find the BSFI/KSBA notice.
+- tournament:
+    slug: 2026-national-billiards-snooker-championships
+    name: National Billiards and Snooker Championships 2026 (BSFI centenary)
+    level: national
+    categories: [open, junior, women, seniors]
+    region: india
+    country_code: IN
+    state_code: IN-KA
+    city: Bengaluru
+    venue: Karnataka State Billiards Association (KSBA)
+    organiser: bsfi
+    starts_on: 2026-12-20
+    timezone: Asia/Kolkata
+    source: telangana-today
+    source_url: https://telanganatoday.com/bengaluru-to-host-national-billiards-and-snooker-championships-from-december-20
+  evidence:
+    starts_on: >-
+      Telangana Today, updated 3 Dec 2026: Bengaluru will host the championships "from
+      December 20", staged by KSBA under BSFI. NEWS REPORT, not an official notice.
+  note: Entry is usually made through state associations. Find the official BSFI/KSBA circular before verifying.
+
+- tournament:
+    slug: 2027-wsf-championships
+    name: WSF Championships 2027
+    level: world
+    categories: [open, junior, women]
+    region: global
+    country_code: AL
+    city: Golem
+    organiser: wsf
+    starts_on: 2027-01-24
+    ends_on: 2027-02-06
+    timezone: Europe/Tirane
+    source: flashscore-de
+    source_url: https://www.flashscore.de/news/ende-januar-albanien-richtet-die-world-snooker-federation-championships-2027-aus/6avuA37r/
+  evidence:
+    starts_on: >-
+      Flashscore.de (German) reports WSF and the Albanian Snooker Federation announced the
+      2027 Championships in Golem, 24 January to 6 February 2027. NEWS REPORT; the WSF events
+      page had no 2027 entry page on 2026-12-11.
+  note: Watch worldsnookerfederation.org and snookerscores.net for the entry page.

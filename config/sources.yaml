@@ -1,0 +1,220 @@
+# Snooker World: source registry
+# ------------------------------------------------------------------------------
+# Loaded into the `sources` table by `npm run db:seed`, then managed in
+# /admin/sources. Every official source stays INACTIVE until a staff member
+# opens the URL themselves and clicks "I checked this URL" in the admin panel
+# (the database enforces this).
+#
+# `pre_check` records what Claude found when it fetched each URL on 2026-12-11.
+# It is a research note, not a verification.
+# ------------------------------------------------------------------------------
+
+official:
+  - slug: wst
+    name: World Snooker Tour
+    kind: official_body
+    homepage_url: https://www.wst.tv
+    feed_url: https://www.wst.tv/tournaments
+    languages: [en]
+    region: global
+    country_code: GB
+    trust_tier: 1
+    poll_minutes: 15
+    live_poll_minutes: 2
+    pre_check: >-
+      Fetched 2026-12-11. Page describes itself as "The Official Website of World
+      Snooker"; nav has Matches, News, Calendar (/tournaments), Players, Rankings.
+
+  - slug: wpbsa
+    name: WPBSA
+    kind: official_body
+    homepage_url: https://www.wpbsa.com
+    feed_url: https://www.wpbsa.com/events-list/
+    languages: [en]
+    region: global
+    country_code: GB
+    trust_tier: 1
+    poll_minutes: 30
+    pre_check: >-
+      Fetched 2026-12-11. WPBSA articles state that Q Tour, Q School and WSF entries
+      are made through "WPBSA SnookerScores" (snookerscores.net).
+
+  - slug: wpbsa-snookerscores
+    name: WPBSA SnookerScores
+    kind: tournament_organiser
+    homepage_url: https://snookerscores.net
+    feed_url: https://snookerscores.net/organisation/world-professional-billiards-and-snooker-association/series/202627-q-tour-europe
+    languages: [en]
+    region: global
+    country_code: GB
+    trust_tier: 1
+    poll_minutes: 60
+    pre_check: >-
+      Fetched 2026-12-11. Series page lists the seven 2026/27 Q Tour Europe events;
+      Events Six and Seven show an "Enter Tournament" button and future closing dates.
+
+  - slug: wsf
+    name: World Snooker Federation
+    kind: official_body
+    homepage_url: https://worldsnookerfederation.org
+    feed_url: https://worldsnookerfederation.org/wsf-events
+    languages: [en]
+    region: global
+    trust_tier: 1
+    poll_minutes: 60
+    pre_check: >-
+      Fetched 2026-12-11. Events page still covers the 2026 edition only; no 2027
+      entry page yet. Past entry pages say entries go through WPBSA SnookerScores.
+
+  - slug: wcbs
+    name: World Confederation of Billiards Sports (IBSF announcements)
+    kind: official_body
+    homepage_url: https://wcbs.sport
+    feed_url: https://wcbs.sport/news/
+    languages: [en]
+    region: global
+    trust_tier: 2
+    poll_minutes: 60
+    pre_check: >-
+      Fetched 2026-12-11. News page carries IBSF championship announcements written
+      as IBSF ("The International Billiards and Snooker Federation is pleased to
+      announce..."). Use until IBSF's own site is confirmed.
+
+  - slug: ibsf
+    name: International Billiards & Snooker Federation
+    kind: official_body
+    homepage_url: http://ibsf.info
+    languages: [en]
+    region: global
+    country_code: QA
+    trust_tier: 1
+    poll_minutes: 120
+    hold: true
+    pre_check: >-
+      CAUTION. Fetched 2026-12-11: page returned only a "enable JavaScript" shell,
+      no events, and unrelated promotional text at the bottom. Do NOT activate until
+      someone opens it in a browser and confirms it is genuinely the IBSF's site.
+
+  - slug: acbs
+    name: Asian Confederation of Billiard Sports
+    kind: official_body
+    homepage_url: https://www.acbs.qa
+    languages: [en]
+    region: global
+    country_code: QA
+    trust_tier: 1
+    poll_minutes: 120
+    hold: true
+    pre_check: >-
+      Fetched 2026-12-11: page needs JavaScript; only the title "ACBS | Asian
+      Confederation of Billiard Sports" was readable. Check in a browser before use.
+
+  - slug: ebsa
+    name: European Billiards & Snooker Association
+    kind: official_body
+    homepage_url: https://www.ebsa.tv
+    feed_url: https://www.ebsa.tv/events/
+    languages: [en]
+    region: global
+    trust_tier: 1
+    poll_minutes: 120
+    pre_check: >-
+      Fetched 2026-12-11. Footer: "EBSA.TV is a trading name of European Billiards
+      & Snooker Association Ltd". No 2027 events listed yet.
+
+  - slug: bsfi
+    name: Billiards and Snooker Federation of India (BSFI)
+    kind: official_body
+    homepage_url: https://bsfi.net
+    feed_url: https://bsfi.net/news-gallery/
+    languages: [en]
+    region: india
+    country_code: IN
+    state_code: IN-KA
+    trust_tier: 1
+    poll_minutes: 60
+    pre_check: >-
+      Fetched 2026-12-11. Describes itself as "The official website of the governing
+      body of Cuesports in India". Newest items seen were 2024 rankings and footer
+      "© 2023", so it may be updated rarely; also watch BSFI's social accounts.
+
+# BSFI affiliates (from https://bsfi.net/affiliates/, fetched 2026-12-11).
+# The list gives only BSFI profile pages, not the associations' own websites.
+# Each stays inactive until its own website or official social account is found.
+state_associations:
+  - { slug: pcsa-puducherry,  name: Pondicherry Cue Sports Association, state_code: IN-PY, profile: https://bsfi.net/pondicherry-cue-sports-association/ }
+  - { slug: cpbsa-chhattisgarh, name: Chattisgarh Pradesh Billiards and Snooker Association, state_code: IN-CT, profile: https://bsfi.net/chattisgarh-pradesh-billiards-and-snooker-association/ }
+  - { slug: dbsau-uttarakhand, name: Devbhoomi Billiards and Snooker Association of Uttarakhand, state_code: IN-UK, profile: https://bsfi.net/devbhoomi-billiards-and-snooker-association-of-uttarakhand/ }
+  - { slug: apbsa-andhra,      name: Andhra Pradesh Billiards & Snooker Association, state_code: IN-AP, profile: https://bsfi.net/andhra-pradesh-billiards-snooker-association/ }
+  - { slug: bsag-goa,          name: The Billiards and Snooker Association of Goa, state_code: IN-GA, profile: https://bsfi.net/the-billiards-and-snooker-association-of-goa/ }
+  - { slug: aabsa-assam,       name: All Assam Billiards & Snookers Association, state_code: IN-AS, profile: https://bsfi.net/all-assam-billiards-snookers-association/ }
+  - { slug: jsbsa-jharkhand,   name: Jharkhand State Billiards & Snooker Association, state_code: IN-JH, profile: https://bsfi.net/jharkhand-state-billiards-snooker-association/ }
+  - { slug: tbsa-tripura,      name: Tripura Billiards & Snookers Association, state_code: IN-TR, profile: https://bsfi.net/tripura-billiards-snookers-association/ }
+  - { slug: mbsa-mizoram,      name: Mizoram Billiards & Snooker Association, state_code: IN-MZ, profile: https://bsfi.net/mizoram-billiards-snooker-association/ }
+  - { slug: wbba-westbengal,   name: West Bengal Billiards Association, state_code: IN-WB, profile: https://bsfi.net/west-bengal-billiards-association/ }
+  - { slug: tnbsa-tamilnadu,   name: The Tamil Nadu Billiards & Snooker Association, state_code: IN-TN, profile: https://bsfi.net/the-tamil-nadu-billiards-snooker-association/ }
+  - { slug: upba-uttarpradesh, name: Uttar Pradesh Billiards Association, state_code: IN-UP, profile: https://bsfi.net/uttar-pradesh-billiards-association/ }
+  - { slug: rbsa-rajasthan,    name: Rajasthan Billiards & Snooker Association, state_code: IN-RJ, profile: https://bsfi.net/rajasthan-billiards-snooker-association/ }
+  - { slug: jkbsa-jk,          name: Jammu & Kashmir Billiard & Snooker Association, state_code: IN-JK, profile: https://bsfi.net/jammu-kashmir-billiard-snooker-association/ }
+  - { slug: pbsa-punjab,       name: The Punjab Billiards & Snooker Association, state_code: IN-PB, profile: https://bsfi.net/the-punjab-billiards-snooker-association/ }
+  - { slug: bsao-odisha,       name: The Billiards & Snooker Association of Orissa, state_code: IN-OR, profile: https://bsfi.net/the-billiards-snooker-association-of-orissa/ }
+  - { slug: mbsa-meghalaya,    name: Meghalaya Billiard & Snooker Association, state_code: IN-ML, profile: https://bsfi.net/meghalaya-billiard-snooker-association/ }
+  - { slug: mpbsa-mp,          name: Madhya Pradesh Billiards & Snooker Association, state_code: IN-MP, profile: https://bsfi.net/madhya-pradesh-billiards-snooker-association/ }
+  - { slug: bsam-maharashtra,  name: The Billiards & Snooker Association of Maharashtra, state_code: IN-MH, profile: https://bsfi.net/the-billiards-snooker-association-of-maharashtra/ }
+  - { slug: ksba-kerala,       name: Kerala State Billiards Association, state_code: IN-KL, profile: https://bsfi.net/kerala-state-billiards-association/ }
+  - { slug: ksba-karnataka,    name: The Karnataka State Billiards Association, state_code: IN-KA, profile: https://bsfi.net/the-karnataka-state-billiards-association/ }
+  - { slug: bsa-haryana,       name: Billiards and Snooker Association (Haryana), state_code: IN-HR, profile: https://bsfi.net/haryana-billiards-snooker-association/ }
+  - { slug: hpbsa-himachal,    name: Himachal Pradesh Billiards and Snooker Association, state_code: IN-HP, profile: https://bsfi.net/himachal-pradesh-billiards-association/ }
+  - { slug: gsba-gujarat,      name: Gujarat State Billiards Association, state_code: IN-GJ, profile: https://bsfi.net/gujarat-state-billiards-association/ }
+  - { slug: dbsa-delhi,        name: The Delhi Billiards & Snooker Association (Regd.), state_code: IN-DL, profile: https://bsfi.net/the-delhi-billiards-snooker-association-regd/ }
+  - { slug: cbsa-chandigarh,   name: Chandigarh Billiards & Snooker Association, state_code: IN-CH, profile: https://bsfi.net/chandigarh-billiards-snooker-association/ }
+  - { slug: bsba-bihar,        name: Bihar State Billiards Association, state_code: IN-BR, profile: https://bsfi.net/bihar-state-billiards-association/ }
+  - { slug: tcsa-telangana,    name: Telangana Cue Sports Association, state_code: IN-TG, profile: https://bsfi.net/telangana-cue-sports-association/ }
+  - { slug: pspb,              name: Petroleum Sports Promotion Board, state_code: null, profile: https://bsfi.net/petroleum-sports-promotion-board/ }
+  - { slug: rspb,              name: Railway Sports Promotion Board, state_code: null, profile: https://bsfi.net/railway-sports-promotion-board/ }
+
+# Not official: used for news, cross-checking and gap monitoring only.
+# These can never feed a Register button.
+secondary:
+  - slug: cuesportsindia
+    name: Cue Sports India
+    kind: snooker_site
+    homepage_url: https://cuesportsindia.com
+    languages: [en]
+    region: india
+    country_code: IN
+    trust_tier: 3
+    poll_minutes: 60
+    pre_check: >-
+      Independent site. Its event pages say it is "sharing the information as available"
+      on the organisers' websites. Good for spotting events; always confirm at the organiser.
+
+  - slug: telangana-today
+    name: Telangana Today
+    kind: news_outlet
+    homepage_url: https://telanganatoday.com
+    languages: [en]
+    region: india
+    country_code: IN
+    state_code: IN-TG
+    trust_tier: 3
+    poll_minutes: 30
+
+  - slug: flashscore-de
+    name: Flashscore.de
+    kind: news_outlet
+    homepage_url: https://www.flashscore.de
+    languages: [other]
+    region: global
+    trust_tier: 3
+    poll_minutes: 60
+
+# Which hosts each organiser may send people to for entry. Only links on these
+# hosts get a Register button. Added to `official_hosts` once the organiser's
+# source has been checked by a staff member.
+official_hosts:
+  wpbsa: [snookerscores.net, www.wpbsa.com, wpbsa.com]
+  wsf: [snookerscores.net, worldsnookerfederation.org]
+  wst: [www.wst.tv]
+  ebsa: [www.ebsa.tv]
+  bsfi: [bsfi.net]

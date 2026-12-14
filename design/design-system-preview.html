@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="hi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snooker World: design system preview</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-devanagari@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-devanagari@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-devanagari@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tamil@5/400.css">
+<style>
+/* =====================================================================
+   "The Snooker Club" design tokens: Phase 0 draft
+   Works as plain CSS variables and maps 1:1 onto shadcn/ui variable names,
+   so it drops into a Tailwind v4 `@theme inline` block unchanged.
+   Every text/background pair used here is listed in docs/contrast-report.generated.md
+   ===================================================================== */
+
+:root {
+  /* ---- Brand palette (raw) ---- */
+  --c-baize-deep: #06301F;
+  --c-baize:      #0B5D3B;
+  --c-baize-ink:  #0A4A2F;   /* light-mode text/links */
+  --c-mahogany:   #4A2511;
+  --c-brass:      #C9A227;   /* dark mode only */
+  --c-brass-dark: #7A5C0A;   /* light-mode stand-in for brass */
+  --c-ivory:      #F7F3E8;
+  --c-ink:        #10140F;
+  --c-muted-on-dark:  #C9C3B3;
+  --c-muted-on-light: #55594F;
+
+  /* ---- Ball accents: category colours. Always paired with a label/icon. ---- */
+  --ball-red:    #C8102E;  --ball-red-fg:    #F7F3E8;
+  --ball-yellow: #F2C200;  --ball-yellow-fg: #111111;
+  --ball-green:  #2E9E4F;  --ball-green-fg:  #111111;
+  --ball-brown:  #7B4A2A;  --ball-brown-fg:  #F7F3E8;
+  --ball-blue:   #1F5FBF;  --ball-blue-fg:   #F7F3E8;
+  --ball-pink:   #E8789C;  --ball-pink-fg:   #111111;
+  --ball-black:  #111111;  --ball-black-fg:  #F7F3E8;
+
+  /* Status chips map to balls (text label always present) */
+  --status-open:          var(--ball-green);
+  --status-open-fg:       var(--ball-green-fg);
+  --status-closing:       var(--ball-red);
+  --status-closing-fg:    var(--ball-red-fg);
+  --status-upcoming:      var(--ball-blue);
+  --status-upcoming-fg:   var(--ball-blue-fg);
+  --status-closed:        var(--ball-black);
+  --status-closed-fg:     var(--ball-black-fg);
+  --status-unverified:    var(--ball-yellow);
+  --status-unverified-fg: var(--ball-yellow-fg);
+
+  /* Region tags */
+  --region-india:  var(--ball-pink);   --region-india-fg:  var(--ball-pink-fg);
+  --region-global: var(--ball-brown);  --region-global-fg: var(--ball-brown-fg);
+
+  /* ---- Typography ---- */
+  --font-display: "Playfair Display", "Noto Serif Devanagari", Georgia, serif;
+  --font-body: "Inter", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu",
+               "Noto Sans Bengali", "Noto Sans Kannada", "Noto Sans Malayalam",
+               "Noto Sans Gujarati", "Noto Sans Gurmukhi", system-ui, sans-serif;
+  --font-score: "Inter", system-ui, sans-serif;   /* with tabular-nums */
+  --text-base: 1.0625rem;   /* 17px */
+  --leading-body: 1.6;      /* Indic scripts need the extra room */
+  --leading-heading: 1.2;
+  --step--1: 0.9375rem;     /* 15px: badges, captions (never below) */
+  --step-0:  var(--text-base);
+  --step-1:  1.25rem;
+  --step-2:  1.5rem;
+  --step-3:  2rem;
+  --step-4:  clamp(2.25rem, 4vw + 1rem, 3.5rem);
+
+  /* ---- Space, radius, size ---- */
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+  --space-6: 1.5rem;  --space-8: 2rem;   --space-12: 3rem;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px; --radius-pill: 999px;
+  --target-min: 44px;                    /* WCAG touch target used across the UI */
+  --frame-width: 2px;                    /* mahogany "table rail" border */
+
+  /* ---- Motion ---- */
+  --ease-roll: cubic-bezier(.22,.9,.32,1.08);  /* cue ball settling */
+  --dur-fast: 150ms; --dur-med: 280ms; --dur-slow: 600ms;
+  --pulse-closing: 2.4s;
+}
+
+/* ---------------- Dark mode (default: the night-time club) ---------------- */
+:root, [data-theme="dark"] {
+  --background: var(--c-baize-deep);
+  --foreground: var(--c-ivory);
+  --card: var(--c-baize);
+  --card-foreground: var(--c-ivory);
+  --muted-foreground: var(--c-muted-on-dark);   /* 8.2:1 on page, 4.5:1 on card */
+  --primary: var(--c-brass);                    /* CTA: brass button */
+  --primary-foreground: var(--c-baize-deep);
+  --accent-text: var(--c-brass);                /* only on --background */
+  --chrome: var(--c-mahogany);                  /* header, footer, frames */
+  --chrome-foreground: var(--c-ivory);
+  --border: color-mix(in srgb, var(--c-mahogany) 70%, var(--c-brass));
+  --ring: var(--c-brass);
+  --ball-ring: var(--c-ivory);                  /* ring around ball icons */
+  --glass: color-mix(in srgb, var(--c-baize-deep) 82%, transparent);
+  --lamp: radial-gradient(ellipse 70% 55% at 50% -10%,
+           rgba(255, 236, 180, .16), transparent 70%);
+  color-scheme: dark;
+}
+
+/* ---------------- Light mode (daylight club) ---------------- */
+[data-theme="light"] {
+  --background: var(--c-ivory);
+  --foreground: var(--c-ink);
+  --card: #FFFDF7;
+  --card-foreground: var(--c-ink);
+  --muted-foreground: var(--c-muted-on-light);
+  --primary: var(--c-baize);                    /* Brass fails on ivory (2.2:1) */
+  --primary-foreground: var(--c-ivory);
+  --accent-text: var(--c-brass-dark);
+  --chrome: var(--c-mahogany);
+  --chrome-foreground: var(--c-ivory);
+  --border: #D9CFB8;
+  --ring: var(--c-baize);
+  --ball-ring: var(--c-ink);
+  --glass: color-mix(in srgb, #FFFDF7 88%, transparent);
+  --lamp: radial-gradient(ellipse 70% 55% at 50% -10%,
+           rgba(201, 162, 39, .10), transparent 70%);
+  color-scheme: light;
+}
+
+/* ---------------- Global rules ---------------- */
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+/* On the mahogany header the ring is still brass (5.5:1) in both themes */
+.chrome :focus-visible { outline-color: var(--c-brass); }
+
+.tabular, .score, .countdown { font-variant-numeric: tabular-nums lining-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* High-contrast / forced-colours: keep focus and chip borders visible */
+@media (forced-colors: active) {
+  .chip, .ball { border: 1px solid CanvasText; }
+}
+
+
+* { box-sizing: border-box; }
+html { font-size: 100%; }
+body {
+  margin: 0; font-family: var(--font-body); font-size: var(--text-base);
+  line-height: var(--leading-body); color: var(--foreground);
+  background:
+    var(--lamp),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--background);
+  min-height: 100vh;
+}
+h1, h2, h3 { font-family: var(--font-display); line-height: var(--leading-heading); margin: 0 0 var(--space-3); }
+:lang(hi) h1, :lang(hi) h2, :lang(hi) h3 { font-family: "Noto Serif Devanagari", var(--font-display); }
+a { color: inherit; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--primary); color: var(--primary-foreground);
+  padding: 10px 16px; border-radius: var(--radius-sm); z-index: 10; font-weight: 600; }
+.skip:focus { left: 8px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 var(--space-4); }
+
+/* ---------- Header / nav ---------- */
+.chrome { background: var(--chrome); color: var(--chrome-foreground);
+  border-bottom: var(--frame-width) solid #7a4a20; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.topbar { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) 0; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; margin-right: auto; letter-spacing: .01em; }
+.brand small { display: block; font: 400 var(--step--1)/1.3 var(--font-body); color: #E7DCC4; letter-spacing: 0; }
+.ctrl { min-height: var(--target-min); min-width: var(--target-min); padding: 0 14px; border-radius: var(--radius-pill);
+  border: 1px solid #9C7A3C; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ctrl[aria-pressed="true"] { background: #6A3A1C; }
+nav.tabs { position: relative; }
+nav.tabs ul { display: flex; gap: 2px; margin: 0; padding: 0 0 14px; list-style: none; overflow-x: auto; scrollbar-width: none; }
+nav.tabs a { display: flex; align-items: center; gap: 8px; min-height: var(--target-min); padding: 0 14px;
+  border-radius: var(--radius-sm); text-decoration: none; white-space: nowrap; font-weight: 600; color: #F1E8D2; }
+nav.tabs a:hover { background: rgba(255,255,255,.06); }
+nav.tabs a[aria-current="page"] { color: #fff; }
+nav.tabs a.primary { background: var(--c-brass); color: var(--c-baize-deep); }
+nav.tabs a.primary[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--c-ivory); }
+.cueball { position: absolute; bottom: 2px; left: 0; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #e9e3d3 60%, #b9b19c);
+  box-shadow: 0 2px 4px rgba(0,0,0,.5); transition: transform var(--dur-slow) var(--ease-roll); }
+
+/* ---------- Generic ---------- */
+main { padding: var(--space-8) 0 var(--space-12); }
+section { margin-bottom: var(--space-12); }
+.eyebrow { color: var(--accent-text); font-weight: 600; font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; }
+.sample-note { display: inline-flex; gap: 8px; align-items: center; border: 1px dashed var(--muted-foreground);
+  color: var(--muted-foreground); border-radius: var(--radius-sm); padding: 4px 10px; font-size: var(--step--1); }
+.grid { display: grid; gap: var(--space-6); }
+@media (min-width: 860px) { .grid.two { grid-template-columns: 1.15fr .85fr; } }
+.hero-grid { align-items: center; }
+.hero-grid > * { min-width: 0; }
+.panel { background: var(--glass); backdrop-filter: blur(6px); border: var(--frame-width) solid var(--border);
+  border-radius: var(--radius-lg); padding: var(--space-6); }
+
+/* ---------- Hero table ---------- */
+.table { position: relative; width: 100%; aspect-ratio: 2 / 1; border-radius: 22px; padding: 18px;
+  background: linear-gradient(#5a2d14, #3b1c0b); box-shadow: 0 24px 60px rgba(0,0,0,.5), inset 0 0 0 2px #8b5a2b; }
+.felt { position: absolute; inset: 18px; border-radius: 10px; overflow: hidden;
+  background: radial-gradient(ellipse 60% 70% at 50% 45%, #13804f, #0B5D3B 55%, #084a2f); }
+.pocket { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #050a07; box-shadow: inset 0 2px 6px #000; }
+.p-tl{top:-8px;left:-8px}.p-tr{top:-8px;right:-8px}.p-bl{bottom:-8px;left:-8px}.p-br{bottom:-8px;right:-8px}
+.p-tm{top:-12px;left:calc(50% - 13px)}.p-bm{bottom:-12px;left:calc(50% - 13px)}
+.baulk { position: absolute; left: 22%; top: 0; bottom: 0; border-left: 1px solid rgba(247,243,232,.35); }
+.hb { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  text-decoration: none; transition: transform 900ms var(--ease-roll); }
+.hb .ball { width: 30px; height: 30px; }
+@media (max-width: 640px) { .hb .ball { width: 18px; height: 18px; } .hb span.lbl { font-size: 11px; } }
+.hb span.lbl { font-size: 13px; font-weight: 600; background: rgba(6,48,31,.88); color: var(--c-ivory);
+  padding: 1px 8px; border-radius: var(--radius-pill); opacity: 0; transition: opacity 300ms 600ms; white-space: nowrap; }
+.broken .hb span.lbl { opacity: 1; }
+.hero-row { display: flex; gap: var(--space-3); align-items: center; margin-top: var(--space-4); flex-wrap: wrap; }
+
+/* ---------- Ball + chips ---------- */
+.ball { display: inline-block; width: 14px; height: 14px; border-radius: 50%; flex: none;
+  box-shadow: 0 0 0 2px var(--ball-ring), inset -3px -3px 5px rgba(0,0,0,.35), inset 2px 2px 3px rgba(255,255,255,.35); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-radius: var(--radius-pill);
+  font-size: var(--step--1); font-weight: 600; line-height: 1.4; }
+.chip.open { background: var(--status-open); color: var(--status-open-fg); }
+.chip.closing { background: var(--status-closing); color: var(--status-closing-fg); }
+.chip.upcoming { background: var(--status-upcoming); color: var(--status-upcoming-fg); }
+.chip.closed { background: var(--status-closed); color: var(--status-closed-fg); box-shadow: 0 0 0 1px var(--muted-foreground); }
+.chip.unverified { background: var(--status-unverified); color: var(--status-unverified-fg); }
+.chip.india { background: var(--region-india); color: var(--region-india-fg); }
+.chip.global { background: var(--region-global); color: var(--region-global-fg); }
+.chip svg { width: 14px; height: 14px; }
+.pulse { animation: pulse var(--pulse-closing) ease-in-out infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 2px var(--ball-ring), 0 0 0 0 rgba(200,16,46,.6); }
+                   50% { box-shadow: 0 0 0 2px var(--ball-ring), 0 0 0 7px rgba(200,16,46,0); } }
+
+/* ---------- Scoreboard registration card ---------- */
+.board { background: var(--card); color: var(--card-foreground); border-radius: var(--radius-lg);
+  border: var(--frame-width) solid var(--c-mahogany); box-shadow: 0 0 0 1px #8b5a2b inset, 0 12px 30px rgba(0,0,0,.35); overflow: hidden; }
+.board-head { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; padding: var(--space-4) var(--space-6) 0; }
+.board h3 { font-size: var(--step-2); padding: var(--space-2) var(--space-6) 0; margin: 0; }
+.board .meta { padding: 0 var(--space-6); color: var(--muted-foreground); }
+.score-strip { display: grid; grid-template-columns: repeat(4, 1fr); margin: var(--space-4) 0 0;
+  background: #062a1b; border-top: 1px solid #8b5a2b; border-bottom: 1px solid #8b5a2b; }
+[data-theme="light"] .score-strip { background: #0B5D3B; }
+.cell { padding: var(--space-3) var(--space-4); border-right: 1px solid rgba(201,162,39,.35); color: var(--c-ivory); }
+.cell:last-child { border-right: 0; }
+.cell dt { font-size: var(--step--1); color: var(--c-muted-on-dark); }
+.cell dd { margin: 2px 0 0; font: 600 var(--step-1)/1.3 var(--font-score); font-variant-numeric: tabular-nums; }
+.cell dd.unv { font: 600 var(--step--1)/1.6 var(--font-body); }
+.cell .digits { letter-spacing: .02em; color: #F2C200; white-space: nowrap; font-size: var(--step-0); }
+@media (max-width: 640px) { .score-strip { grid-template-columns: 1fr 1fr; } .cell:nth-child(2) { border-right: 0; }
+  .cell:nth-child(-n+2) { border-bottom: 1px solid rgba(201,162,39,.35); } }
+.board-body { padding: var(--space-4) var(--space-6) var(--space-6); display: grid; gap: var(--space-4); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.btn { display: inline-flex; align-items: center; gap: 8px; min-height: var(--target-min); padding: 0 18px;
+  border-radius: var(--radius-md); font: 600 var(--step-0)/1 var(--font-body); text-decoration: none; cursor: pointer; border: 0; }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.board .btn-primary { background: var(--c-brass); color: var(--c-baize-deep); }  /* brass on baize card: 3.3:1 shape, 6:1 text */
+[data-theme="light"] .board .btn-primary { background: var(--c-baize-deep); color: var(--c-ivory); }
+.btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.external::after { content: "↗"; font-size: .9em; }
+
+/* ---------- Source badge ---------- */
+.source { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: var(--step--1);
+  color: var(--muted-foreground); border-top: 1px dashed rgba(247,243,232,.25); padding-top: var(--space-3); }
+[data-theme="light"] .source { border-top-color: #D9CFB8; }
+.board .source { color: var(--c-muted-on-dark); }
+[data-theme="light"] .board .source { color: var(--muted-foreground); }
+.source .fav { width: 18px; height: 18px; border-radius: 4px; background: #F7F3E8; color: #06301F;
+  display: inline-grid; place-items: center; font: 700 11px/1 var(--font-body); }
+.source b { color: var(--card-foreground); }
+.verified { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+
+/* ---------- News card ---------- */
+.news { background: var(--card); color: var(--card-foreground); border-radius: var(--radius-lg); padding: var(--space-6);
+  border: 1px solid var(--border); display: grid; gap: var(--space-3); }
+.news h3 { font-size: var(--step-1); }
+.cluster { font-size: var(--step--1); font-weight: 600; }
+.orig { border-left: 3px solid var(--border); padding-left: var(--space-3); color: var(--muted-foreground); }
+.linkbtn { background: none; border: 0; padding: 0; min-height: var(--target-min); color: inherit; font: inherit;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ---------- Palette ---------- */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
+.sw { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); background: var(--card); color: var(--card-foreground); }
+.sw div { height: 64px; display: grid; place-items: center; font-weight: 600; }
+.sw p { margin: 0; padding: 8px 10px; font-size: var(--step--1); line-height: 1.4; }
+.type-row { display: grid; gap: var(--space-4); }
+.type-row .t { border-bottom: 1px solid var(--border); padding-bottom: var(--space-3); }
+.t small { display: block; color: var(--muted-foreground); font-size: var(--step--1); }
+
+/* ---------- Loader: ball into pocket ---------- */
+.loader { position: relative; width: 140px; height: 36px; }
+.loader .pocket { right: 0; left: auto; top: 5px; }
+.loader .ball { position: absolute; top: 10px; left: 0; width: 16px; height: 16px; background: var(--ball-red);
+  animation: roll 1.6s var(--ease-roll) infinite; }
+@keyframes roll { 0% { transform: translateX(0) rotate(0); opacity: 1; }
+  75% { transform: translateX(112px) rotate(540deg); opacity: 1; } 85%,100% { transform: translateX(116px) scale(.3); opacity: 0; } }
+.footer { background: var(--chrome); color: var(--chrome-foreground); padding: var(--space-6) 0; font-size: var(--step--1); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">मुख्य सामग्री पर जाएँ</a>
+
+<header class="chrome">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">Snooker World<small data-i18n="tagline">भारत का स्नूकर पोर्टल · डिज़ाइन सिस्टम पूर्वावलोकन</small></div>
+      <label for="lang" class="visually-hidden" style="position:absolute;left:-999px" data-i18n="lang">भाषा</label>
+      <select id="lang" class="ctrl" aria-label="भाषा / Language">
+        <option value="hi">हिन्दी</option><option value="en">English</option>
+      </select>
+      <button class="ctrl" id="theme" aria-pressed="false" data-i18n="light">लाइट मोड</button>
+    </div>
+    <nav class="tabs" aria-label="मुख्य">
+      <ul id="tablist">
+        <li><a href="#reg" class="primary" aria-current="page"><span class="ball" style="background:var(--ball-red)" aria-hidden="true"></span><span data-i18n="nav_reg">पंजीकरण</span></a></li>
+        <li><a href="#home" data-i18n="nav_home">होम</a></li>
+        <li><a href="#news" data-i18n="nav_news">समाचार</a></li>
+        <li><a href="#social" data-i18n="nav_social">सोशल</a></li>
+        <li><a href="#cal" data-i18n="nav_cal">कैलेंडर</a></li>
+        <li><a href="#live" data-i18n="nav_live">लाइव स्कोर</a></li>
+        <li><a href="#shop" data-i18n="nav_shop">शॉप</a></li>
+        <li><a href="#videos" data-i18n="nav_videos">वीडियो</a></li>
+        <li><a href="#sources" data-i18n="nav_sources">स्रोत और कार्यप्रणाली</a></li>
+      </ul>
+      <span class="cueball" id="cueball" aria-hidden="true"></span>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <p class="sample-note" role="note"><span aria-hidden="true">◇</span><span data-i18n="sample">डिज़ाइन नमूना: इस पेज पर कोई भी प्रतियोगिता, तारीख़ या शुल्क वास्तविक नहीं है।</span></p>
+
+  <!-- Hero -->
+  <section aria-labelledby="h-hero" style="margin-top:var(--space-6)">
+    <div class="grid two hero-grid">
+      <div>
+        <p class="eyebrow" data-i18n="hero_eyebrow">हीरो · स्थिर पोस्टर + ब्रेक शॉट</p>
+        <h1 id="h-hero" style="font-size:var(--step-4)" data-i18n="hero_title">हर फ़्रेम, हर डेडलाइन, एक जगह।</h1>
+        <p style="color:var(--muted-foreground);max-width:46ch" data-i18n="hero_body">असली साइट पर यह Three.js टेबल होगी जो पेज लोड होने के बाद ही आती है। पहले यह हल्का पोस्टर दिखता है, ताकि 4G पर भी पेज तेज़ रहे।</p>
+        <div class="hero-row">
+          <button class="btn btn-primary" id="break" data-i18n="break">ब्रेक करें</button>
+          <span style="font-size:var(--step--1);color:var(--muted-foreground)" data-i18n="rm">कम मोशन सेटिंग में गेंदें सीधे अपनी जगह दिखती हैं।</span>
+        </div>
+      </div>
+      <div class="table" id="table">
+        <div class="felt" id="felt">
+          <span class="baulk" aria-hidden="true"></span>
+          <span class="pocket p-tl"></span><span class="pocket p-tr"></span><span class="pocket p-bl"></span>
+          <span class="pocket p-br"></span><span class="pocket p-tm"></span><span class="pocket p-bm"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Registration card -->
+  <section id="reg" aria-labelledby="h-reg">
+    <p class="eyebrow" data-i18n="c_reg">कंपोनेंट · स्कोरबोर्ड पंजीकरण कार्ड</p>
+    <h2 id="h-reg" data-i18n="reg_h">पंजीकरण</h2>
+    <div class="grid two">
+      <article class="board" aria-labelledby="t1">
+        <div class="board-head">
+          <span class="chip closing"><span class="ball pulse" style="background:var(--ball-red);width:10px;height:10px" aria-hidden="true"></span><span data-i18n="closing">जल्द बंद</span></span>
+          <span class="chip india"><span data-i18n="india">भारत</span> · <span data-i18n="state">महाराष्ट्र</span></span>
+          <span class="chip" style="background:#062a1b;color:var(--c-ivory);box-shadow:inset 0 0 0 1px #8b5a2b" data-i18n="level">राज्य · जूनियर U-18</span>
+        </div>
+        <h3 id="t1" data-i18n="t_name">उदाहरण राज्य रैंकिंग प्रतियोगिता</h3>
+        <p class="meta" data-i18n="t_meta">आयोजक: उदाहरण राज्य संघ · स्थान: उदाहरण क्लब, पुणे</p>
+        <dl class="score-strip">
+          <div class="cell"><dt data-i18n="closes_in">बंद होने में</dt><dd class="digits countdown" id="countdown" aria-live="off">--</dd></div>
+          <div class="cell"><dt data-i18n="closes">अंतिम तिथि</dt><dd class="tabular" id="closedate">--</dd></div>
+          <div class="cell"><dt data-i18n="fee">प्रवेश शुल्क</dt><dd class="tabular">₹1,500</dd></div>
+          <div class="cell"><dt data-i18n="dates">प्रतियोगिता तिथि</dt><dd class="unv"><span class="chip unverified"><span data-i18n="unverified">असत्यापित</span></span></dd></div>
+        </dl>
+        <div class="board-body">
+          <p style="margin:0" data-i18n="elig">पात्रता: तय तारीख़ पर 18 वर्ष से कम आयु; राज्य संघ में पंजीकृत खिलाड़ी।</p>
+          <div class="actions">
+            <a class="btn btn-primary external" href="#reg" data-i18n="register">आधिकारिक साइट पर पंजीकरण करें</a>
+            <button class="btn btn-ghost" data-i18n="cal">कैलेंडर में जोड़ें</button>
+            <button class="btn btn-ghost" data-i18n="remind">याद दिलाएँ</button>
+            <button class="btn btn-ghost" data-i18n="share">WhatsApp पर भेजें</button>
+          </div>
+          <div class="source">
+            <span class="fav" aria-hidden="true">U</span>
+            <span><span data-i18n="src">स्रोत</span>: <b data-i18n="src_name">उदाहरण राज्य संघ (आधिकारिक)</b></span>
+            <span data-i18n="pub">प्रकाशित: 2 दिन पहले</span>
+            <span data-i18n="checked">अंतिम जाँच: 40 मिनट पहले</span>
+            <span class="verified"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#2E9E4F" stroke="currentColor"/><path d="M4 7.2l2 2 4-4.4" stroke="#111" stroke-width="1.8" fill="none"/></svg><span data-i18n="verified">सत्यापित: एडमिन द्वारा, आज</span></span>
+            <a href="#reg" data-i18n="view_src">मूल सूचना देखें</a>
+          </div>
+        </div>
+      </article>
+
+      <div class="panel">
+        <h3 style="font-size:var(--step-1)" data-i18n="chips_h">स्थिति चिप्स</h3>
+        <p style="color:var(--muted-foreground);margin-top:0" data-i18n="chips_p">हर रंग के साथ टेक्स्ट लेबल होता है; केवल रंग से अर्थ नहीं।</p>
+        <div class="actions" style="margin-bottom:var(--space-4)">
+          <span class="chip open"><span data-i18n="open">खुला</span></span>
+          <span class="chip closing"><span data-i18n="closing">जल्द बंद</span></span>
+          <span class="chip upcoming"><span data-i18n="upcoming">आगामी</span></span>
+          <span class="chip closed"><span data-i18n="closed">बंद</span></span>
+          <span class="chip unverified"><span data-i18n="unverified">असत्यापित</span></span>
+          <span class="chip india" data-i18n="india">भारत</span>
+          <span class="chip global" data-i18n="global">विश्व</span>
+        </div>
+        <h3 style="font-size:var(--step-1);margin-top:var(--space-6)" data-i18n="loader_h">लोडिंग</h3>
+        <div class="loader" role="status" aria-label="लोड हो रहा है"><span class="pocket"></span><span class="ball"></span></div>
+        <h3 style="font-size:var(--step-1);margin-top:var(--space-6)" data-i18n="focus_h">फ़ोकस रिंग</h3>
+        <p style="color:var(--muted-foreground);margin-top:0" data-i18n="focus_p">Tab दबाएँ: डार्क मोड में पीतल (brass), लाइट मोड में हरा रिंग।</p>
+        <button class="btn btn-ghost" data-i18n="try">मुझ पर Tab करें</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section id="news" aria-labelledby="h-news">
+    <p class="eyebrow" data-i18n="c_news">कंपोनेंट · समाचार कार्ड (स्टोरी क्लस्टर)</p>
+    <h2 id="h-news" data-i18n="news_h">समाचार</h2>
+    <article class="news">
+      <div class="actions"><span class="chip global" data-i18n="global">विश्व</span><span class="cluster" data-i18n="cluster">5 स्रोतों ने रिपोर्ट किया</span></div>
+      <h3 data-i18n="n_title">उदाहरण शीर्षक: खिलाड़ी ने फ़ाइनल में शतक बनाकर ख़िताब जीता</h3>
+      <p style="margin:0" data-i18n="n_sum">सिस्टम द्वारा लिखा 2-3 वाक्य का सारांश। पूरा लेख कभी कॉपी नहीं होता; पढ़ने के लिए मूल स्रोत पर जाएँ।</p>
+      <div>
+        <button class="linkbtn" aria-expanded="false" aria-controls="orig" id="origbtn" data-i18n="orig_btn">मूल देखें (English)</button>
+        <p id="orig" class="orig" lang="en" hidden>Example headline: player makes a century in the final to win the title</p>
+      </div>
+      <div class="source">
+        <span class="fav" aria-hidden="true">N</span>
+        <span><span data-i18n="src">स्रोत</span>: <b data-i18n="n_src">उदाहरण समाचार साइट</b></span>
+        <span data-i18n="pub3">प्रकाशित: 3 घंटे पहले</span>
+        <span data-i18n="checked2">अंतिम जाँच: 6 मिनट पहले</span>
+        <span data-i18n="mt">मशीन अनुवाद</span>
+        <a href="#news" class="external" data-i18n="read">मूल लेख पढ़ें</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- Palette -->
+  <section aria-labelledby="h-pal">
+    <p class="eyebrow" data-i18n="c_found">आधार</p>
+    <h2 id="h-pal" data-i18n="pal_h">रंग</h2>
+    <div class="swatches">
+      <div class="sw"><div style="background:#06301F;color:#F7F3E8">Aa 13.1</div><p>Baize Deep #06301F</p></div>
+      <div class="sw"><div style="background:#0B5D3B;color:#F7F3E8">Aa 7.2</div><p>Baize #0B5D3B</p></div>
+      <div class="sw"><div style="background:#4A2511;color:#F7F3E8">Aa 12.1</div><p>Mahogany #4A2511</p></div>
+      <div class="sw"><div style="background:#06301F;color:#C9A227">Aa 6.0</div><p>Brass Gold #C9A227 <span data-i18n="brass_note">(सिर्फ़ Baize Deep पर)</span></p></div>
+      <div class="sw"><div style="background:#F7F3E8;color:#10140F">Aa 16.8</div><p>Cue Ivory #F7F3E8</p></div>
+      <div class="sw"><div style="background:#F7F3E8;color:#7A5C0A">Aa 5.6</div><p>Brass Dark #7A5C0A <span data-i18n="new">(नया, लाइट मोड)</span></p></div>
+    </div>
+    <div class="swatches" style="margin-top:var(--space-3)">
+      <div class="sw"><div style="background:#C8102E;color:#F7F3E8">Red 5.3</div><p>#C8102E</p></div>
+      <div class="sw"><div style="background:#F2C200;color:#111">Yellow 11.2</div><p>#F2C200</p></div>
+      <div class="sw"><div style="background:#2E9E4F;color:#111">Green 5.5</div><p>#2E9E4F</p></div>
+      <div class="sw"><div style="background:#7B4A2A;color:#F7F3E8">Brown 6.6</div><p>#7B4A2A</p></div>
+      <div class="sw"><div style="background:#1F5FBF;color:#F7F3E8">Blue 5.5</div><p>#1F5FBF</p></div>
+      <div class="sw"><div style="background:#E8789C;color:#111">Pink 6.8</div><p>#E8789C</p></div>
+      <div class="sw"><div style="background:#111;color:#F7F3E8">Black 17.0</div><p>#111111</p></div>
+    </div>
+  </section>
+
+  <!-- Type -->
+  <section aria-labelledby="h-type">
+    <h2 id="h-type" data-i18n="type_h">टाइपोग्राफ़ी</h2>
+    <div class="type-row panel">
+      <div class="t"><small>Playfair Display 700 · heading (Latin)</small><span lang="en" style="font:700 var(--step-3)/1.2 'Playfair Display',serif">Triple Crown Season</span></div>
+      <div class="t"><small>Noto Serif Devanagari 700 · heading (Hindi)</small><span lang="hi" style="font:700 var(--step-3)/1.3 'Noto Serif Devanagari',serif">ट्रिपल क्राउन सीज़न</span></div>
+      <div class="t"><small>Inter / Noto Sans Devanagari 400 · 17px / 1.6</small><span lang="hi">स्नूकर में एक फ़्रेम जीतने के लिए विरोधी से ज़्यादा अंक बनाने होते हैं; 100 या उससे ज़्यादा का ब्रेक "सेंचुरी" कहलाता है।</span></div>
+      <div class="t"><small>Noto Sans Tamil 400</small><span lang="ta">ஸ்னூக்கர் போட்டிக்கான பதிவு இப்போது திறந்துள்ளது</span></div>
+      <div class="t" style="border:0"><small>Scoreboard · tabular numerals</small><span class="score" style="font:600 var(--step-3)/1 var(--font-score);color:var(--accent-text)">147 · 03d 14h 22m · ₹1,500</span></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer"><div class="wrap" data-i18n="footer">यह सिर्फ़ डिज़ाइन पूर्वावलोकन है। असली डेटा मंज़ूरी के बाद, सत्यापित स्रोतों से आएगा।</div></footer>
+
+<script>
+const EN = {
+  skip:"Skip to main content", tagline:"India's snooker portal · design system preview", lang:"Language", light:"Light mode", dark:"Dark mode",
+  nav_reg:"Registration", nav_home:"Home", nav_news:"News", nav_social:"Social", nav_cal:"Calendar", nav_live:"Live scores",
+  nav_shop:"Shop", nav_videos:"Videos", nav_sources:"Sources & Methodology",
+  sample:"Design sample: no tournament, date or fee on this page is real.",
+  hero_eyebrow:"Hero · static poster + break shot", hero_title:"Every frame, every deadline, one place.",
+  hero_body:"On the live site this becomes a Three.js table that loads only after the page is ready. This light poster shows first, so the page stays fast on 4G.",
+  break:"Break", rm:"With reduced motion, balls appear in place without animating.",
+  c_reg:"Component · scoreboard registration card", reg_h:"Registration", closing:"Closing soon", india:"India", state:"Maharashtra",
+  level:"State · Junior U-18", t_name:"Example State Ranking Tournament", t_meta:"Organiser: Example State Association · Venue: Example Club, Pune",
+  closes_in:"Closes in", closes:"Deadline", fee:"Entry fee", dates:"Event dates", unverified:"Unverified",
+  elig:"Eligibility: under 18 on the stated date; registered with the state association.",
+  register:"Register on the official site", cal:"Add to calendar", remind:"Remind me", share:"Share on WhatsApp",
+  src:"Source", src_name:"Example State Association (official)", pub:"Published: 2 days ago", checked:"Last checked: 40 min ago",
+  verified:"Verified by admin, today", view_src:"View original notice",
+  chips_h:"Status chips", chips_p:"Every colour carries a text label; colour never carries meaning alone.",
+  open:"Open", upcoming:"Upcoming", closed:"Closed", global:"Global", loader_h:"Loading", focus_h:"Focus ring",
+  focus_p:"Press Tab: brass ring in dark mode, green ring in light mode.", try:"Tab to me",
+  c_news:"Component · news card (story cluster)", news_h:"News", cluster:"Reported by 5 sources",
+  n_title:"Example headline: player makes a century in the final to win the title",
+  n_sum:"A 2–3 sentence summary written by the system. Full articles are never copied; read them at the source.",
+  orig_btn:"View original (English)", n_src:"Example news site", pub3:"Published: 3 hours ago", checked2:"Last checked: 6 min ago",
+  mt:"Machine translated", read:"Read the original", c_found:"Foundations", pal_h:"Colour", brass_note:"(on Baize Deep only)",
+  new:"(new, light mode)", type_h:"Typography",
+  footer:"Design preview only. Real data arrives after approval, from verified sources."
+};
+const HI = {};
+document.querySelectorAll('[data-i18n]').forEach(el => { HI[el.dataset.i18n] ??= el.textContent; });
+HI.light = "लाइट मोड"; HI.dark = "डार्क मोड";
+let lang = 'hi';
+function applyLang(l) {
+  lang = l; document.documentElement.lang = l;
+  const d = l === 'en' ? EN : HI;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
+  setThemeLabel(); updateCountdown(); placeCue();
+}
+document.getElementById('lang').addEventListener('change', e => applyLang(e.target.value));
+
+// Theme
+const themeBtn = document.getElementById('theme');
+function setThemeLabel() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeBtn.textContent = (lang === 'en' ? EN : HI)[dark ? 'light' : 'dark'];
+  themeBtn.setAttribute('aria-pressed', String(!dark));
+}
+themeBtn.addEventListener('click', () => {
+  const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; setThemeLabel();
+});
+
+// Cue-ball tab indicator
+const tabs = [...document.querySelectorAll('#tablist a')];
+const cue = document.getElementById('cueball');
+function placeCue() {
+  const a = tabs.find(t => t.getAttribute('aria-current') === 'page');
+  const nav = a.closest('nav').getBoundingClientRect(), r = a.getBoundingClientRect();
+  const x = r.left - nav.left + r.width / 2 - 6;
+  const prev = parseFloat(cue.dataset.x || x);
+  cue.style.transform = `translateX(${x}px) rotate(${(x - prev) * 3}deg)`; cue.dataset.x = x;
+}
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(x => x.removeAttribute('aria-current')); t.setAttribute('aria-current', 'page'); placeCue();
+}));
+addEventListener('resize', placeCue);
+
+// Sample countdown: always 3 days from page load (it is a design sample)
+const closesAt = new Date(Date.now() + (3 * 24 + 14) * 3600e3 + 22 * 60e3);
+function updateCountdown() {
+  let s = Math.max(0, (closesAt - Date.now()) / 1000);
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  const p = n => String(n).padStart(2, '0');
+  document.getElementById('countdown').textContent = lang === 'en' ? `${p(d)}d ${p(h)}h ${p(m)}m` : `${p(d)}दि ${p(h)}घं ${p(m)}मि`;
+  document.getElementById('closedate').textContent = closesAt.toLocaleDateString(lang === 'en' ? 'en-IN' : 'hi-IN',
+    { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+}
+setInterval(updateCountdown, 30000);
+
+// View original toggle
+const ob = document.getElementById('origbtn'), orig = document.getElementById('orig');
+ob.addEventListener('click', () => { const open = orig.hidden; orig.hidden = !open; ob.setAttribute('aria-expanded', String(open)); });
+
+// Hero: balls in a rack, break scatters them into section links
+const felt = document.getElementById('felt');
+const balls = [
+  ['nav_reg', '#C8102E', '#reg'], ['nav_news', '#F2C200', '#news'], ['nav_live', '#2E9E4F', '#live'],
+  ['nav_cal', '#7B4A2A', '#cal'], ['nav_shop', '#1F5FBF', '#shop'], ['nav_videos', '#E8789C', '#videos'], ['nav_social', '#111111', '#social'],
+];
+const rack = [[.70,.50],[.745,.42],[.745,.58],[.79,.34],[.79,.50],[.79,.66],[.835,.50]];
+const spread = [[.18,.22],[.50,.18],[.82,.22],[.18,.74],[.50,.80],[.82,.74],[.50,.48]];
+const els = balls.map(([k, c, href], i) => {
+  const a = document.createElement('a'); a.className = 'hb'; a.href = href;
+  a.innerHTML = `<span class="ball" style="background:${c}" aria-hidden="true"></span><span class="lbl" data-i18n="${k}"></span>`;
+  a.querySelector('.lbl').textContent = HI[k]; felt.appendChild(a); return a;
+});
+function layout(pos) {
+  const w = felt.clientWidth, h = felt.clientHeight;
+  els.forEach((a, i) => { const r = a.querySelector('.ball').offsetWidth / 2; a.style.transform = `translate(${pos[i][0] * w - r}px, ${pos[i][1] * h - r}px)`; });
+}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let broken = reduce;
+function draw() { layout(broken ? spread : rack); felt.classList.toggle('broken', broken);
+  els.forEach(a => { a.tabIndex = broken ? 0 : -1; a.setAttribute('aria-hidden', String(!broken)); }); }
+document.getElementById('break').addEventListener('click', () => { broken = !broken; draw(); });
+addEventListener('resize', draw);
+
+applyLang('hi'); draw();
+</script>
+</body>
+</html>
