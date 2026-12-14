@@ -254,3 +254,24 @@ for the News phase (`src/lib/translate.ts` is the single place to add them).
 - Every query is parameterised; every form and query-string value is validated with zod or an allow-list.
 - Security headers set in `next.config.ts`. `/admin` and `/api` are disallowed in robots.txt.
 - Secrets only in environment variables; `.env.local` is git-ignored.
+
+## Hosting on Vercel + Neon + GitHub Actions
+
+- **Website:** Vercel, imported from the GitHub repo (production branch `main`). The build needs no
+  environment variables; the site needs them at runtime.
+- **Database:** Neon Postgres, added from the Vercel project's Storage tab. Neon sets
+  `DATABASE_URL` (pooled, used by the site) and `DATABASE_URL_UNPOOLED` (direct, used for loading
+  the schema and data and by the jobs). The site turns prepared statements off on a `-pooler` URL
+  and keeps 3 connections per function instance.
+- **Background jobs:** `.github/workflows/jobs.yml` runs `workers/index.ts --once <job>` on a
+  schedule (news and live every 5 min, detect and media every 10, tracking every 2 h, the daily
+  jobs at the same IST times as the crontab). Redis and BullMQ aren't used there. Live scores also
+  refresh on page views. GitHub turns schedules off in a repo with no commits for 60 days; re-enable
+  them in the Actions tab. Run any job by hand from Actions → Background jobs → Run workflow.
+- **Vercel environment variables:** `SITE_URL` (the site's https address), `SESSION_SECRET`,
+  `YOUTUBE_API_KEY`, plus optional `ANTHROPIC_API_KEY`, `SNOOKER_ORG_REQUESTED_BY`, `CONTACT_EMAIL`.
+  `REDIS_URL` isn't needed: rate limits fall back to memory.
+- **GitHub repository secrets** (Settings → Secrets and variables → Actions): `DATABASE_URL` (use
+  Neon's *unpooled* URL), `YOUTUBE_API_KEY`, optional `ANTHROPIC_API_KEY`, `SNOOKER_ORG_REQUESTED_BY`.
+  Variable: `SITE_URL`.
+- **Moving the data:** `pg_dump --no-owner --no-privileges "$LOCAL_URL" | psql "$NEON_UNPOOLED_URL"`.

@@ -7,7 +7,14 @@ export function db(): postgres.Sql {
   if (!g.__sql) {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error('DATABASE_URL is not set');
-    g.__sql = postgres(url, { max: 10, idle_timeout: 30 });
+    // Neon's pooled URL (host contains "-pooler") runs PgBouncer in transaction mode, so no
+    // named prepared statements; on Vercel each function instance keeps only a few connections.
+    const pooled = /-pooler\./.test(url);
+    g.__sql = postgres(url, {
+      max: process.env.VERCEL ? 3 : 10,
+      idle_timeout: process.env.VERCEL ? 10 : 30,
+      prepare: !pooled,
+    });
   }
   return g.__sql;
 }

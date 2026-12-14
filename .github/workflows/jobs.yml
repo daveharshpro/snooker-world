@@ -1,0 +1,83 @@
+# Background jobs for the hosted site (Vercel runs only the website).
+# Each run reads the official sources live and writes to the Neon database.
+# Times are UTC (IST = UTC + 5:30). GitHub may start scheduled runs a few minutes late.
+name: Background jobs
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'      # news, live scores
+    - cron: '2-59/10 * * * *'  # registrations (detect), videos and social (media)
+    - cron: '35 * * * *'       # deadline reminders (05 past each IST hour)
+    - cron: '50 1-23/2 * * *'  # tournament tracking (20 past every second IST hour)
+    - cron: '50 23 * * *'      # worldsnooker.com calendar (05:20 IST)
+    - cron: '10 0 * * *'       # republish (05:40 IST)
+    - cron: '30 0 * * *'       # registration link recheck (06:00 IST)
+    - cron: '0 1 * * *'        # coverage gaps (06:30 IST)
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'Jobs to run, space-separated (detect news media track recheck gaps reminders wst live publish republish)'
+        required: true
+        default: 'news live'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jobs-${{ github.event.schedule || inputs.jobs }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SNOOKER_ORG_REQUESTED_BY: ${{ secrets.SNOOKER_ORG_REQUESTED_BY }}
+      CUESCORE_TOURNAMENTS: ${{ vars.CUESCORE_TOURNAMENTS }}
+      SMTP_URL: ${{ secrets.SMTP_URL }}
+      ALERT_FROM_EMAIL: ${{ vars.ALERT_FROM_EMAIL }}
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      VAPID_SUBJECT: ${{ vars.VAPID_SUBJECT }}
+    steps:
+      - name: Pick jobs
+        id: pick
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL: ${{ inputs.jobs }}
+        run: |
+          case "$SCHEDULE" in
+            '*/5 * * * *')      J='news live' ;;
+            '2-59/10 * * * *')  J='detect media' ;;
+            '35 * * * *')       J='reminders' ;;
+            '50 1-23/2 * * *')  J='track' ;;
+            '50 23 * * *')      J='wst' ;;
+            '10 0 * * *')       J='republish' ;;
+            '30 0 * * *')       J='recheck' ;;
+            '0 1 * * *')        J='gaps' ;;
+            *)                  J="$MANUAL" ;;
+          esac
+          echo "jobs=$J" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Run jobs
+        env:
+          JOBS: ${{ steps.pick.outputs.jobs }}
+        run: |
+          [ -n "$DATABASE_URL" ] || { echo "DATABASE_URL secret is not set"; exit 1; }
+          fail=0
+          for j in $JOBS; do
+            case "$j" in detect|news|media|track|recheck|gaps|reminders|wst|live|publish|republish) ;; *) echo "unknown job $j"; fail=1; continue ;; esac
+            echo "::group::$j"
+            npx tsx workers/index.ts --once "$j" || { echo "::error::$j failed"; fail=1; }
+            echo "::endgroup::"
+          done
+          exit $fail

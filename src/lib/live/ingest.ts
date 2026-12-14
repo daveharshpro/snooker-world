@@ -245,11 +245,16 @@ async function cueScore(log: string[]) {
 /** One pass over every live-score source that is due. Only one pass runs at a time, across processes. */
 export async function ingestLive(): Promise<{ ran: boolean; log: string[] }> {
   const sql = db();
-  const conn = await sql.reserve();
   const log: string[] = [];
-  try {
-    const [{ ok }] = await conn<{ ok: boolean }[]>`SELECT pg_try_advisory_lock(hashtext('live-scores')) AS ok`;
-    if (!ok) return { ran: false, log: ['another pass is running'] };
+  // A lease row instead of an advisory lock: session locks don't survive a transaction-mode
+  // connection pooler (Neon on Vercel). A pass that dies leaves the lease to expire after 5 minutes.
+  const lease = await sql`
+    INSERT INTO live_polls (key, polled_at, result) VALUES ('lock', now(), 'running')
+    ON CONFLICT (key) DO UPDATE SET polled_at = now(), result = 'running'
+      WHERE live_polls.result <> 'running' OR live_polls.polled_at < now() - interval '5 minutes'
+    RETURNING key`;
+  if (lease.length === 0) return { ran: false, log: ['another pass is running'] };
+  {
     try {
       if (snookerOrgConfigured()) {
         try { await snookerOrg(log); } catch (e) { log.push(`snooker.org: ${(e as Error).message}`); await mark('so:error', (e as Error).message); }
@@ -259,10 +264,8 @@ export async function ingestLive(): Promise<{ ran: boolean; log: string[] }> {
       await linkTournaments();
       await mark('cycle', log.join('; ') || 'nothing due');
     } finally {
-      await conn`SELECT pg_advisory_unlock(hashtext('live-scores'))`;
+      await sql`UPDATE live_polls SET result = 'free' WHERE key = 'lock'`;
     }
-  } finally {
-    conn.release();
   }
   return { ran: true, log };
 }
