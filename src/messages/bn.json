@@ -470,6 +470,14 @@
     "prizeTotal": "মোট পুরস্কারের অর্থ: {amount}",
     "elsewhere": "{name} এখন চলছে: এর ম্যাচগুলো অফিসিয়াল লাইভ স্কোরে দেখুন।",
     "newsReport": "সংবাদ প্রতিবেদন",
-    "from": "{date} থেকে"
+    "from": "{date} থেকে",
+    "watchLive": "লাইভ দেখুন",
+    "streamAt": "লাইভ স্ট্রিম {time}",
+    "watching": "{n} জন দেখছেন",
+    "related": "খবর, ভিডিও ও পোস্ট",
+    "kindNews": "খবর",
+    "kindVideo": "ভিডিও",
+    "kindSocial": "পোস্ট",
+    "streams": "লাইভ স্ট্রিম"
   }
 }

@@ -21,7 +21,7 @@ export interface LiveEvent {
   starts_on: string | null; ends_on: string | null; status: 'upcoming' | 'running' | 'finished';
   sponsor: string | null; prizes: Prize[] | null; prize_currency: string | null; rounds: RoundInfo[] | null;
   winner: string | null; official_url: string | null; source_url: string; error: string | null;
-  matches_checked_at: Date | null; tournament_slug: string | null; image_url: string | null;
+  matches_checked_at: Date | null; tournament_slug: string | null; image_url: string | null; media_terms: string[];
   live: number; played: number; total: number; current_round: string | null; next_at: Date | null;
 }
 
@@ -31,6 +31,7 @@ export interface RunningTournament {
   venue: string | null; starts_on: string; ends_on: string | null; official_url: string | null; image_url: string | null;
   organiser: string | null; documents: number;
   prize_fund: string | null; prize_currency: string | null; live_scores_url: string | null; source_official: boolean | null;
+  media_terms: string[];
 }
 
 /** Live events belonging to a governing body (alias e = live_events, t = linked tournament). */
@@ -46,7 +47,7 @@ function eventOrg(org?: Org) {
 const EVENT_COLS = (sql: ReturnType<typeof db>) => sql`
   e.id, e.slug, e.provider, e.name, e.level, e.tour, e.region, e.country, e.city, e.venue,
   e.starts_on::text, e.ends_on::text, e.status, e.sponsor, e.prizes, e.prize_currency, e.rounds, e.winner,
-  e.official_url, e.source_url, e.error, e.matches_checked_at, t.slug AS tournament_slug, t.image_url,
+  e.official_url, e.source_url, e.error, e.matches_checked_at, t.slug AS tournament_slug, t.image_url, COALESCE(t.media_terms, '{}') AS media_terms,
   COALESCE(s.live, 0) AS live, COALESCE(s.played, 0) AS played, COALESCE(s.total, 0) AS total, s.current_round, s.next_at`;
 
 const STATS = (sql: ReturnType<typeof db>) => sql`
@@ -114,7 +115,7 @@ export async function runningTournaments(org?: Org, soon = false): Promise<Runni
   return sql<RunningTournament[]>`
     SELECT t.id, t.slug, t.name_original AS name, t.level::text AS level, t.region::text AS region, t.city, t.state_code, t.venue,
            t.starts_on::text, t.ends_on::text, t.official_url, t.image_url, o.name AS organiser,
-           t.prize_fund, t.prize_currency, t.live_scores_url,
+           t.prize_fund, t.prize_currency, t.live_scores_url, t.media_terms,
            (SELECT is_official FROM sources s WHERE s.id = t.source_id) AS source_official,
            (SELECT count(*)::int FROM tournament_documents d WHERE d.tournament_id = t.id AND d.status = 'approved') AS documents
       FROM tournaments t LEFT JOIN organisations o ON o.id = t.organiser_id
@@ -132,7 +133,9 @@ export async function runningTournaments(org?: Org, soon = false): Promise<Runni
 export async function liveVersion(): Promise<string> {
   const [r] = await db()<{ v: string }[]>`
     SELECT concat_ws(':', (SELECT max(updated_at) FROM live_matches), (SELECT max(updated_at) FROM live_events),
-                     (SELECT count(*) FROM live_matches WHERE status IN ('live','on_break'))) AS v`;
+                     (SELECT count(*) FROM live_matches WHERE status IN ('live','on_break')),
+                     -- streams going on air and new stories redraw the cards too
+                     (SELECT max(fetched_at) FROM items), (SELECT count(*) FROM items WHERE embed->>'live' = 'live')) AS v`;
   return r.v;
 }
 

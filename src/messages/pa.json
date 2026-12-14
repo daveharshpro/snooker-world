@@ -470,6 +470,14 @@
     "prizeTotal": "ਕੁੱਲ ਇਨਾਮੀ ਰਕਮ: {amount}",
     "elsewhere": "{name} ਹੁਣ ਚੱਲ ਰਿਹਾ ਹੈ: ਇਸਦੇ ਮੈਚ ਅਧਿਕਾਰਤ ਲਾਈਵ ਸਕੋਰ 'ਤੇ ਵੇਖੋ।",
     "newsReport": "ਖ਼ਬਰ ਰਿਪੋਰਟ",
-    "from": "{date} ਤੋਂ"
+    "from": "{date} ਤੋਂ",
+    "watchLive": "ਲਾਈਵ ਦੇਖੋ",
+    "streamAt": "ਲਾਈਵ ਸਟ੍ਰੀਮ {time}",
+    "watching": "{n} ਦੇਖ ਰਹੇ ਹਨ",
+    "related": "ਖ਼ਬਰਾਂ, ਵੀਡੀਓ ਅਤੇ ਪੋਸਟਾਂ",
+    "kindNews": "ਖ਼ਬਰ",
+    "kindVideo": "ਵੀਡੀਓ",
+    "kindSocial": "ਪੋਸਟ",
+    "streams": "ਲਾਈਵ ਸਟ੍ਰੀਮ"
   }
 }

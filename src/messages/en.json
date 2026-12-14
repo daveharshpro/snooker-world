@@ -470,6 +470,14 @@
     "prizeTotal": "Prize fund: {amount}",
     "elsewhere": "{name} is being played now: follow its matches on the official live scores.",
     "newsReport": "News report",
-    "from": "From {date}"
+    "from": "From {date}",
+    "watchLive": "Watch live",
+    "streamAt": "Live stream {time}",
+    "watching": "{n} watching",
+    "related": "News, videos and posts",
+    "kindNews": "News",
+    "kindVideo": "Video",
+    "kindSocial": "Post",
+    "streams": "Live streams"
   }
 }

@@ -470,6 +470,14 @@
     "prizeTotal": "एकूण बक्षीस रक्कम: {amount}",
     "elsewhere": "{name} सध्या सुरू आहे: त्याचे सामने अधिकृत लाइव्ह स्कोअरवर पाहा.",
     "newsReport": "बातमी",
-    "from": "{date} पासून"
+    "from": "{date} पासून",
+    "watchLive": "लाइव्ह पाहा",
+    "streamAt": "लाइव्ह स्ट्रीम {time}",
+    "watching": "{n} पाहत आहेत",
+    "related": "बातम्या, व्हिडिओ आणि पोस्ट",
+    "kindNews": "बातमी",
+    "kindVideo": "व्हिडिओ",
+    "kindSocial": "पोस्ट",
+    "streams": "लाइव्ह स्ट्रीम"
   }
 }
