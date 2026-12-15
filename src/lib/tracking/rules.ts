@@ -97,7 +97,18 @@ export interface RuleRead {
 }
 
 const DEADLINE = /(last date|closing date|entries close|entry deadline|deadline|entries must be (?:received|submitted)|entries will close|close[sd]? on)/i;
-const OPENS = /(entries (?:will )?open (?:on|from)|registration (?:will )?opens?(?: on| from)?|entry opens on)/i;
+/** When entries start: "entries open on", "registration starts from", "online entry begins", "entries accepted from". */
+const OPENS = /(entr(?:y|ies) (?:are |will )?(?:be )?(?:open(?:s|ed)?|start(?:s|ed)?|begins?) (?:on|from)|registrations? (?:will )?(?:be )?(?:opens?|opened|starts?|begins?|commences?)(?: on| from)?|online (?:entr(?:y|ies)|registrations?) (?:will )?(?:opens?|starts?|begins?)|entr(?:y|ies) (?:will be )?(?:accepted|received) from|(?:entry|registration) (?:window|period) (?:opens|starts|begins))/i;
+/** An entry period with both ends: "Entries will be accepted from 1 Dec to 15 Dec", "Registration open from 1st to 10th December". */
+const ENTRY_RANGE = /(?:entr(?:y|ies)|registrations?)\s+(?:will\s+be\s+|are\s+|is\s+)?(?:accepted\s+|received\s+|open(?:s|ed)?\s+|taken\s+|period\s+|window\s+)?(?:online\s+)?(?:from|between)\b/i;
+
+/** "5:30 pm" / "17:00" just after a date; 23:59 when none is given. */
+function clockAfter(s: string, end: number) {
+  const time = /^\D{0,12}?(\d{1,2})[:.](\d{2})\s*(am|pm)?/i.exec(s.slice(end, end + 40));
+  let hh = 23, mm = 59;
+  if (time) { hh = Number(time[1]) % 12 + (/pm/i.test(time[3] ?? '') ? 12 : 0); if (!time[3]) hh = Number(time[1]); mm = Number(time[2]); }
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`;
+}
 const EVENT = /(will be held|will take place|takes place|to be held|organi[sz]ed from|held at|from|dates?\s*:|venue|championships? (?:in|at))/i;
 
 /** Event dates and deadline from the page text. */
@@ -107,16 +118,37 @@ export function readDates(text: string, now = new Date()) {
   for (const s of sentences(text)) {
     const dates = findDates(s, now);
     if (!dates.length) continue;
+    // An entry period gives both ends at once.
+    if (!opensAt && !closesAt && ENTRY_RANGE.test(s)) {
+      const at = s.search(ENTRY_RANGE);
+      const after = dates.filter((d) => d.index >= at);
+      const range = dayRanges(s.slice(at), now)[0];
+      const [o, c] = range ? [range.from, range.to] : after.length >= 2 && after[1].date > after[0].date ? [after[0].date, after[1].date] : [null, null];
+      if (o && c) {
+        opensAt = `${o}T00:00:00`;
+        closesAt = `${c}T${clockAfter(s, after[after.length - 1]?.end ?? s.length)}`;
+        ev.opens_at = ev.closes_at = s.slice(0, 300);
+        continue;
+      }
+    }
     if (!closesAt && DEADLINE.test(s)) {
-      const after = dates.find((d) => d.index >= s.search(DEADLINE)) ?? dates[dates.length - 1];
-      const time = /(\d{1,2})[:.](\d{2})\s*(am|pm)?/i.exec(s.slice(after.end, after.end + 40));
-      let hh = 23, mm = 59;
-      if (time) { hh = Number(time[1]) % 12 + (/pm/i.test(time[3] ?? '') ? 12 : 0); if (!time[3]) hh = Number(time[1]); mm = Number(time[2]); }
-      closesAt = `${after.date}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`;
+      const dl = s.search(DEADLINE);
+      const after = dates.find((d) => d.index >= dl) ?? dates[dates.length - 1];
+      closesAt = `${after.date}T${clockAfter(s, after.end)}`;
       ev.closes_at = s.slice(0, 300);
+      // "Entries open on 1 Dec and the last date is 15 Dec" in one sentence.
+      if (!opensAt && OPENS.test(s)) {
+        const oi = s.search(OPENS);
+        const o = dates.find((d) => d.index >= oi && d !== after && d.date < after.date);
+        if (o) { opensAt = `${o.date}T00:00:00`; ev.opens_at = s.slice(0, 300); }
+      }
       continue;
     }
-    if (!opensAt && OPENS.test(s)) { opensAt = `${dates[0].date}T00:00:00`; ev.opens_at = s.slice(0, 300); continue; }
+    if (!opensAt && OPENS.test(s)) {
+      const oi = s.search(OPENS);
+      const o = dates.find((d) => d.index >= oi) ?? dates[0];
+      opensAt = `${o.date}T00:00:00`; ev.opens_at = s.slice(0, 300); continue;
+    }
     if (!startsOn && EVENT.test(s)) {
       const range = dayRanges(s, now)[0];
       if (range) { startsOn = range.from; endsOn = range.to; }
@@ -126,11 +158,14 @@ export function readDates(text: string, now = new Date()) {
     }
   }
   if (!startsOn) {
-    const range = dayRanges(text, now)[0];
+    // Any day range in the text, but not the entry period already read above.
+    const range = dayRanges(text, now).find((r) => !(opensAt && r.from === opensAt.slice(0, 10)));
     if (range) { startsOn = range.from; endsOn = range.to; ev.starts_on = text.slice(Math.max(0, range.index - 80), range.index + 60); }
   }
   // The deadline can't be after the event starts; drop a misread.
   if (closesAt && startsOn && closesAt.slice(0, 10) > (endsOn ?? startsOn)) { closesAt = null; delete ev.closes_at; }
+  // Nor can entries open after they close, or after the event has started.
+  if (opensAt && ((closesAt && opensAt >= closesAt) || (startsOn && opensAt.slice(0, 10) > startsOn))) { opensAt = null; delete ev.opens_at; }
   return { startsOn, endsOn, closesAt, opensAt, evidence: ev };
 }
 

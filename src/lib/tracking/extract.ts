@@ -76,7 +76,8 @@ const SYSTEM = `You extract snooker tournament details for a public tournament p
 Rules:
 - Use only what the sources state. If something isn't stated, use null (or an empty list). Never guess, infer from other events, or fill in typical values.
 - For every non-null value, add an evidence entry: the field name, the exact words from the source (copied character for character, at most 200 characters) and the source URL as given.
-- Dates: YYYY-MM-DD. Entry opening and closing times: ISO 8601 with the UTC offset of the event's time zone (India is +05:30). If a closing date has no time, use 23:59 local time on that date.
+- Dates: YYYY-MM-DD. Entry opening and closing times: ISO 8601 with the UTC offset of the event's time zone (India is +05:30). If a closing date has no time, use 23:59 local time on that date; if an opening date has no time, use 00:00.
+- Look carefully for when entries open as well as when they close: wording such as "entries open on", "registration starts", "online entry begins" or "entries will be accepted from". For an entry period "from X to Y", opens_at is X and closes_at is Y. If the sources only say entries are "now open" without giving a date, opens_at is null.
 - One entry window per separately announced entry (for example separate deadlines or fees for juniors and seniors). If the sources give one entry for everyone, return one window.
 - event_status is "postponed" or "cancelled" only when the sources say so; "completed" only when they say the event has finished.
 - registration_url and document URLs must appear in the sources; never construct one.

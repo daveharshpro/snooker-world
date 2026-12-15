@@ -4,7 +4,7 @@ import { getT, isLang } from '@/lib/i18n';
 import type { Metadata } from 'next';
 
 /** Tabs built in later phases. They exist now so the navigation is complete. */
-const LATER = ['calendar', 'shop'] as const;
+const LATER = ['shop'] as const;
 
 export function generateStaticParams() {
   return LATER.map((section) => ({ section }));
