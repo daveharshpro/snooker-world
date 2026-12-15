@@ -95,6 +95,9 @@ export async function publishTournament(id: string, opts: { title?: string; publ
                  city = COALESCE(city, ${r.city}), state_code = COALESCE(state_code, ${r.stateCode})
                WHERE id = ${dup.id}`;
       await tx`UPDATE registration_windows SET closes_at = COALESCE(closes_at, ${r.closesAt}::timestamp AT TIME ZONE ${tzDup}),
+                 opens_at = CASE WHEN opens_at IS NULL AND ${r.opensAt}::timestamp IS NOT NULL
+                                  AND (${r.opensAt}::timestamp AT TIME ZONE ${tzDup}) < COALESCE(closes_at, ${r.closesAt}::timestamp AT TIME ZONE ${tzDup}, 'infinity'::timestamptz)
+                                 THEN ${r.opensAt}::timestamp AT TIME ZONE ${tzDup} ELSE opens_at END,
                  entry_fee_amount = COALESCE(entry_fee_amount, ${r.feeAmount}::numeric),
                  entry_fee_currency = CASE WHEN entry_fee_amount IS NULL THEN ${r.feeCurrency} ELSE entry_fee_currency END
                WHERE tournament_id = ${dup.id} AND verify_status = 'verified'`;
