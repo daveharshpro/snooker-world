@@ -745,7 +745,7 @@ WHERE w.verify_status IN ('verified','changed_needs_review')
 
 CREATE TABLE IF NOT EXISTS live_events (
   id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  provider           text NOT NULL CHECK (provider IN ('snookerorg','cuescore')),
+  provider           text NOT NULL CHECK (provider IN ('snookerorg','cuescore','wst')),
   external_id        text NOT NULL,
   slug               text NOT NULL UNIQUE,
   tournament_id      uuid REFERENCES tournaments(id) ON DELETE SET NULL,

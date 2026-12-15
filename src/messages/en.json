@@ -417,7 +417,7 @@
     "officialSite": "Official site",
     "tournamentPage": "Tournament page",
     "documents": "{n} documents",
-    "sources": "Scores come from official scoring services: snooker.org for the professional and WPBSA tours, and CueScore for events scored there.",
+    "sources": "Scores come from official scoring services: World Snooker Tour (wst.tv) for the professional tour, snooker.org for the other WPBSA tours, and CueScore for events scored there.",
     "updated": "Updated {time}.",
     "source": "Scores from {source}",
     "stale": "Scores may be delayed: the last update was {time}.",

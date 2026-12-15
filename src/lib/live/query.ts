@@ -16,7 +16,7 @@ export interface LiveMatch {
 }
 
 export interface LiveEvent {
-  id: string; slug: string; provider: 'snookerorg' | 'cuescore'; name: string; level: string | null; tour: string | null;
+  id: string; slug: string; provider: 'snookerorg' | 'cuescore' | 'wst'; name: string; level: string | null; tour: string | null;
   region: 'india' | 'global'; country: string | null; city: string | null; venue: string | null;
   starts_on: string | null; ends_on: string | null; status: 'upcoming' | 'running' | 'finished';
   sponsor: string | null; prizes: Prize[] | null; prize_currency: string | null; rounds: RoundInfo[] | null;

@@ -32,6 +32,8 @@ npm run db:schema                    # creates all tables
 #   psql "$DATABASE_URL" -f db/migrations/008_live_scores.sql
 #   psql "$DATABASE_URL" -f db/migrations/009_tournament_prize_live.sql
 #   psql "$DATABASE_URL" -f db/migrations/010_calendar_read.sql
+#   psql "$DATABASE_URL" -f db/migrations/011_media_terms.sql
+#   psql "$DATABASE_URL" -f db/migrations/012_live_wst.sql
 npm run db:seed                      # sources, glossary, the 4 researched candidates, your admin login
 
 npm run dev                          # http://localhost:3000  (redirects to /hi)
@@ -106,11 +108,14 @@ Live & today, Schedule, Results (frame scores and 50+ breaks), Prize money and P
 
 | Service | Covers | Setting |
 |---|---|---|
-| snooker.org API | Professional tour, Q Tour, World Seniors, women's and other WPBSA events | `SNOOKER_ORG_REQUESTED_BY`: a value agreed with snooker.org (email webmaster@snooker.org). Without it these scores are not read. |
+| World Snooker Tour (wst.tv) | Professional tour: every ranking and invitational event, qualifiers, Championship League (the scores on www.wst.tv/matches) | None. The public JSON behind wst.tv: the season's events, each event's matches, and frame scores from its GraphQL service. |
+| snooker.org API | Q Tour, World Seniors, women's and other WPBSA events (main-tour events come from WST) | `SNOOKER_ORG_REQUESTED_BY`: a value agreed with snooker.org (email webmaster@snooker.org). Without it these scores are not read. |
 | CueScore API (public, beta) | Club, state and amateur events scored on CueScore | None. Tournaments are found from `cuescore.com/tournament/...` links on official pages, documents and news, or listed in `CUESCORE_TOURNAMENTS`. |
 
 The `live` job (`scripts/cron-job.sh live`, every minute) and open Live pages share one pace
-through `live_polls`: snooker.org's live matches every minute and each running event every
+through `live_polls`: WST's season every 6 hours and each running event's matches every minute
+while a match is on (5 minutes otherwise), with frame scores for the matches being played;
+snooker.org's live matches every minute and each running event every
 3 minutes (10 when nothing is live); CueScore every 2 minutes per running tournament, 8 s
 between requests. Only one pass runs at a time (Postgres advisory lock). Open pages check
 `/api/live?version=1` every 20 seconds and redraw when scores change; a warning shows when an

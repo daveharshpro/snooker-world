@@ -1,11 +1,11 @@
-/** Shapes shared by the live-score readers (snooker.org, CueScore) and the ingest. */
+/** Shapes shared by the live-score readers (WST, snooker.org, CueScore) and the ingest. */
 
 export type MatchStatus = 'scheduled' | 'live' | 'on_break' | 'finished' | 'walkover' | 'cancelled';
 
 export interface Frame { p1: number; p2: number; breaks1?: number[]; breaks2?: number[] }
 
 export interface LiveEventIn {
-  provider: 'snookerorg' | 'cuescore';
+  provider: 'snookerorg' | 'cuescore' | 'wst';
   externalId: string;
   name: string;
   level: string | null;
