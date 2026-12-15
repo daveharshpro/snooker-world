@@ -11,6 +11,7 @@
     "social": "Social",
     "calendar": "Calendar",
     "live": "Live scores",
+    "learn": "Learn",
     "shop": "Shop",
     "videos": "Videos",
     "sources": "Sources & Methodology",
@@ -479,5 +480,8 @@
     "kindVideo": "Video",
     "kindSocial": "Post",
     "streams": "Live streams"
+  },
+  "learn": {
+    "fallback": "These lessons are in English for now."
   }
 }
