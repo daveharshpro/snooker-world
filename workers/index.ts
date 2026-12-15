@@ -9,7 +9,7 @@
  *   gaps       daily 06:30 IST  official calendars vs portal coverage
  *   reminders  every hour    deadline alerts
  *   wst        daily 05:20 IST  professional tournaments from the worldsnooker.com calendar
- *   live       every minute  live scores (snooker.org, CueScore); each source keeps its own pace
+ *   live       every minute  live scores (WST, snooker.org, CueScore); each source keeps its own pace
  *
  * One-off run without Redis: `npx tsx workers/index.ts --once detect`
  */

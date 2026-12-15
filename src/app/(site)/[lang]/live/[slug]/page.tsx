@@ -54,7 +54,7 @@ export default async function LiveEventPage({ params, searchParams }: {
 
   const players = playerList(matches);
   const place = [e.venue, e.city, e.country].filter(Boolean).join(', ');
-  const source = e.provider === 'snookerorg' ? 'snooker.org' : 'CueScore';
+  const source = e.provider === 'snookerorg' ? 'snooker.org' : e.provider === 'wst' ? 'World Snooker Tour (wst.tv)' : 'CueScore';
   const stale = live.length > 0 && e.matches_checked_at && Date.now() - new Date(e.matches_checked_at).getTime() > 6 * 60_000;
   const card = (m: LiveMatch) => <LiveMatchCard key={m.id} m={m} labels={labels} time={time} lang={lang} />;
   const href = (x: Tab) => `/${lang}/live/${e.slug}${x === 'live' ? '' : `?tab=${x}`}`;

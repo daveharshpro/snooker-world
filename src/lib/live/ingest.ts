@@ -6,12 +6,19 @@
  *                matches being played every minute; each running event's full list
  *                every 3 min while it has a live match, else every 10 min.
  *   CueScore     new tournament links every hour; each running tournament every 2 min.
+ *   WST          the season's professional events every 6 h; each running event's matches
+ *                every minute while one is being played (or about to start), else every 5 min;
+ *                frame scores for matches being played, and once for each finished match.
+ *
+ * WST (wst.tv) is the official source for the professional tour, so snooker.org's main-tour
+ * events are left out to avoid showing each tournament twice.
  */
 import { createHash } from 'node:crypto';
 import { db } from '../db';
 import { csEvent, csMatches, csTournament, cueScoreIds, isCueSnooker } from './cuescore';
 import { playerName, seasonOf, snookerOrgConfigured, soGet, toEvent, toMatch, toRounds } from './snookerorg';
 import type { LiveEventIn, LiveMatchIn, RoundInfo } from './types';
+import { toEvent as wstEvent, toMatch as wstMatch, toRounds as wstRounds, wstEventMatches, wstFrames, wstSeason } from './wst';
 
 const MIN = 60_000;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -133,7 +140,7 @@ async function snookerOrg(log: string[]) {
     for (const s of [...new Set(seasons)]) {
       for (const row of await soGet({ t: 5, s })) {
         const e = toEvent(row);
-        if (!e || !e.startsOn) continue;
+        if (!e || !e.startsOn || e.tour === 'main') continue; // the professional tour comes from WST
         if (e.startsOn > addDays(t, 30) || (e.endsOn ?? e.startsOn) < addDays(t, -7)) continue;
         await upsertEvent(e); n++;
       }
@@ -242,6 +249,86 @@ async function cueScore(log: string[]) {
   }
 }
 
+async function wst(log: string[]) {
+  const sql = db();
+  const t = today();
+  if (await due('wst:events', 6 * 60 * MIN)) {
+    const seasons = [seasonOf(new Date(Date.now() - 7 * 86_400_000)), seasonOf(new Date(Date.now() + 30 * 86_400_000))];
+    let n = 0;
+    for (const s of [...new Set(seasons)]) {
+      for (const row of await wstSeason(s)) {
+        const e = wstEvent(row);
+        if (!e || !e.startsOn) continue;
+        if (e.startsOn > addDays(t, 30) || (e.endsOn ?? e.startsOn) < addDays(t, -7)) continue;
+        await upsertEvent(e); n++;
+      }
+      await sleep(1000);
+    }
+    await mark('wst:events', `${n} events`); log.push(`wst events ${n}`);
+  }
+
+  const running = await sql<{ id: string; external_id: string; timezone: string | null; hot: boolean }[]>`
+    SELECT e.id, e.external_id, e.timezone,
+           EXISTS (SELECT 1 FROM live_matches m WHERE m.event_id = e.id
+                     AND (m.status IN ('live','on_break')
+                          OR (m.status = 'scheduled' AND m.scheduled_at BETWEEN now() - interval '3 hours' AND now() + interval '15 minutes'))) AS hot
+      FROM live_events e
+     WHERE e.provider = 'wst' AND e.starts_on <= current_date + 1 AND COALESCE(e.ends_on, e.starts_on) >= current_date - 1`;
+
+  for (const e of running) {
+    if (!(await due(`wst:matches:${e.external_id}`, e.hot ? 55_000 : 5 * MIN))) continue;
+    try {
+      const rows = await wstEventMatches(e.external_id);
+      const matchIdOf = new Map(rows.map((r) => [String(r.key), r.id ? String(r.id) : null]));
+      const rounds = wstRounds(rows);
+      const byName = new Map(rounds.map((r) => [r.name, r]));
+      const before = new Map((await sql<{ external_id: string; status: string; ended_at: Date | null; has_frames: boolean }[]>`
+        SELECT external_id, status, ended_at, frames IS NOT NULL AS has_frames FROM live_matches WHERE event_id = ${e.id}`).map((r) => [r.external_id, r]));
+      const ms = rows.map((r) => wstMatch(r, byName, e.timezone ?? 'Europe/London')).filter((m): m is LiveMatchIn => !!m);
+      // WST gives no finishing time: keep the one we saw, else now if we watched it end, else its start.
+      for (const m of ms) {
+        if (m.status !== 'finished' && m.status !== 'walkover') continue;
+        const was = before.get(m.externalId);
+        m.endedAt = was?.ended_at?.toISOString()
+          ?? (was && (was.status === 'live' || was.status === 'on_break') ? new Date().toISOString() : m.scheduledAt);
+      }
+      await sql`UPDATE live_events SET rounds = ${sql.json(rounds as never)}, details_checked_at = now() WHERE id = ${e.id}`;
+      await upsertMatches(e.id, ms);
+
+      // Frame scores: every pass for matches on the table, once for finished ones.
+      const want = [
+        ...ms.filter((m) => m.status === 'live' || m.status === 'on_break'),
+        ...ms.filter((m) => (m.status === 'finished') && !before.get(m.externalId)?.has_frames).slice(0, 20),
+      ];
+      let framed = 0;
+      for (const m of want) {
+        const matchId = matchIdOf.get(m.externalId);
+        if (!matchId) continue;
+        try {
+          const f = await wstFrames(matchId);
+          if (!f) continue;
+          const live = m.status === 'live' || m.status === 'on_break';
+          await sql`UPDATE live_matches SET frames = ${sql.json(f.frames as never)},
+                      score1 = CASE WHEN ${live} THEN COALESCE(${f.score1}, score1) ELSE score1 END,
+                      score2 = CASE WHEN ${live} THEN COALESCE(${f.score2}, score2) ELSE score2 END,
+                      updated_at = now()
+                    WHERE event_id = ${e.id} AND external_id = ${m.externalId}
+                      AND (frames IS DISTINCT FROM ${sql.json(f.frames as never)} OR score1 IS DISTINCT FROM ${f.score1} OR score2 IS DISTINCT FROM ${f.score2})`;
+          framed++;
+        } catch (err) { log.push(`wst frames ${m.externalId}: ${(err as Error).message}`); }
+        await sleep(300);
+      }
+      await mark(`wst:matches:${e.external_id}`, `${ms.length} matches, ${framed} framed`);
+      log.push(`wst event ${e.external_id}: ${ms.length} matches, ${framed} framed`);
+    } catch (err) {
+      await mark(`wst:matches:${e.external_id}`, (err as Error).message);
+      await sql`UPDATE live_events SET error = ${(err as Error).message} WHERE id = ${e.id}`;
+      log.push(`wst event ${e.external_id}: ${(err as Error).message}`);
+    }
+    await sleep(1000);
+  }
+}
+
 /** One pass over every live-score source that is due. Only one pass runs at a time, across processes. */
 export async function ingestLive(): Promise<{ ran: boolean; log: string[] }> {
   const sql = db();
@@ -259,6 +346,7 @@ export async function ingestLive(): Promise<{ ran: boolean; log: string[] }> {
       if (snookerOrgConfigured()) {
         try { await snookerOrg(log); } catch (e) { log.push(`snooker.org: ${(e as Error).message}`); await mark('so:error', (e as Error).message); }
       } else log.push('snooker.org: not connected (SNOOKER_ORG_REQUESTED_BY not set)');
+      try { await wst(log); } catch (e) { log.push(`wst: ${(e as Error).message}`); await mark('wst:error', (e as Error).message); }
       try { await cueScore(log); } catch (e) { log.push(`cuescore: ${(e as Error).message}`); }
       await settleWinners();
       await linkTournaments();
