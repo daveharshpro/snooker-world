@@ -1,18 +1,16 @@
 # Background jobs for the hosted site (Vercel runs only the website).
 # Each run reads the official sources live and writes to the Neon database.
-# Times are UTC (IST = UTC + 5:30). GitHub may start scheduled runs a few minutes late.
+# Times are UTC (IST = UTC + 5:30). GitHub may start scheduled runs late.
+#
+# Sized for the GitHub Free plan (2,000 Actions minutes a month in a private repo; every run is
+# billed in whole minutes). One run every 2 hours does all the frequent jobs (about 2 billed
+# minutes), tracking is added twice a day and the daily jobs once: roughly 30-45 minutes a day.
+# News, videos, social and live scores also refresh on page views, so these runs are the backstop.
 name: Background jobs
 
 on:
   schedule:
-    - cron: '*/5 * * * *'      # news, live scores
-    - cron: '2-59/10 * * * *'  # registrations (detect), videos and social (media)
-    - cron: '35 * * * *'       # deadline reminders (05 past each IST hour)
-    - cron: '50 1-23/2 * * *'  # tournament tracking (20 past every second IST hour)
-    - cron: '50 23 * * *'      # worldsnooker.com calendar (05:20 IST)
-    - cron: '10 0 * * *'       # republish (05:40 IST)
-    - cron: '30 0 * * *'       # registration link recheck (06:00 IST)
-    - cron: '0 1 * * *'        # coverage gaps (06:30 IST)
+    - cron: '35 */2 * * *'   # 00:35, 02:35 … 22:35 UTC (06:05, 08:05 … IST)
   workflow_dispatch:
     inputs:
       jobs:
@@ -24,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: jobs-${{ github.event.schedule || inputs.jobs }}
+  group: jobs-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -50,24 +48,31 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
           MANUAL: ${{ inputs.jobs }}
         run: |
-          case "$SCHEDULE" in
-            '*/5 * * * *')      J='news live' ;;
-            '2-59/10 * * * *')  J='detect media' ;;
-            '35 * * * *')       J='reminders' ;;
-            '50 1-23/2 * * *')  J='track' ;;
-            '50 23 * * *')      J='wst' ;;
-            '10 0 * * *')       J='republish' ;;
-            '30 0 * * *')       J='recheck' ;;
-            '0 1 * * *')        J='gaps' ;;
-            *)                  J="$MANUAL" ;;
-          esac
+          if [ -z "$SCHEDULE" ]; then
+            J="$MANUAL"
+          else
+            # The 2-hour slot this run belongs to, even if GitHub started it late.
+            H=$(date -u +%H); SLOT=$(( 10#$H / 2 * 2 ))
+            J='news live detect media reminders'
+            case "$SLOT" in
+              6|18) J="$J track" ;;                       # 12:05 and 00:05 IST
+              0)    J="$J wst republish recheck gaps" ;;  # 06:05 IST
+            esac
+          fi
+          echo "slot=${SLOT:-manual} jobs=$J"
           echo "jobs=$J" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci --no-audit --no-fund
+      # node_modules is cached whole, so most runs skip npm ci (the slowest step).
+      - id: nm
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-node24-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
       - name: Run jobs
         env:
           JOBS: ${{ steps.pick.outputs.jobs }}
