@@ -5,7 +5,7 @@ import { after } from 'next/server';
 import { LiveMatchCard } from '@/components/LiveMatchCard';
 import { LiveScoresRefresh } from '@/components/LiveScoresRefresh';
 import { fmtDateRange, fmtMoney, fmtRelative } from '@/lib/format';
-import { getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
+import { DEFAULT_LANG, getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
 import { liveIsStale, refreshLive } from '@/lib/live/ingest';
 import { matchLabels, matchTime } from '@/lib/live/labels';
 import { relatedFor, type Related } from '@/lib/live/related';
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const t = getT(lang);
   return {
     title: t('nav.live'), description: t('live.intro'),
-    alternates: { canonical: `/${lang}/live`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/live`]), ['x-default', '/hi/live']]) },
+    alternates: { canonical: `/${lang}/live`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/live`]), ['x-default', `/${DEFAULT_LANG}/live`]]) },
   };
 }
 

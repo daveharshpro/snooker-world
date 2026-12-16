@@ -35,7 +35,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                   <Link className="ctrl" href="/admin/social">Social posts</Link>
                   <Link className="ctrl" href="/admin/audit">Audit log</Link>
                   <Link className="ctrl" href="/admin/settings">Settings</Link>
-                  <Link className="ctrl" href="/hi/registration" target="_blank">View site ↗</Link>
+                  <Link className="ctrl" href="/en/registration" target="_blank">View site ↗</Link>
                   <form action={signOutAction} style={{ marginLeft: 'auto' }}><button className="ctrl" type="submit">Sign out ({staff.display_name})</button></form>
                 </nav>
               )}

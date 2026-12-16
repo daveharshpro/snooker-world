@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { after } from 'next/server';
-import { getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
+import { DEFAULT_LANG, getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
 import { listRegistration } from '@/lib/registration';
 import { RegistrationCard } from '@/components/RegistrationCard';
 import { NewsGrid } from '@/components/NewsGrid';
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const t = getT(lang);
   return {
     title: { absolute: `${t('site.name')}: ${t('site.tagline')}` },
-    alternates: { canonical: `/${lang}`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}`]), ['x-default', '/hi']]) },
+    alternates: { canonical: `/${lang}`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}`]), ['x-default', `/${DEFAULT_LANG}`]]) },
   };
 }
 

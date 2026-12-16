@@ -4,7 +4,7 @@
  * 1 day before closing). alert_deliveries' unique key stops duplicates.
  */
 import { db } from '../src/lib/db';
-import { getT, isLang, type Lang } from '../src/lib/i18n';
+import { DEFAULT_LANG, getT, isLang, type Lang } from '../src/lib/i18n';
 import { fmtDateTime } from '../src/lib/format';
 import { channelEnabled, sendEmail, sendPush, sendWhatsAppTemplate } from '../src/lib/alerts';
 
@@ -30,7 +30,7 @@ export async function remindersOnce() {
   let sent = 0, failed = 0;
   for (const d of due) {
     if (!channelEnabled(d.channel)) continue;
-    const lang: Lang = isLang(d.locale) ? d.locale : 'hi';
+    const lang: Lang = isLang(d.locale) ? d.locale : DEFAULT_LANG;
     const t = getT(lang);
     const url = `${site}/${lang}/tournaments/${d.slug}`;
     const deadline = fmtDateTime(d.closes_at, lang)!;

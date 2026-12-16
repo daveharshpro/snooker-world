@@ -11,10 +11,10 @@ import pa from '@/messages/pa.json';
 
 export type Messages = typeof en;
 
-/** Supported languages. Hindi is the default. */
+/** Supported languages. English is the default. */
 export const LANGS = [
-  { code: 'hi', native: 'हिन्दी', english: 'Hindi', intl: 'hi-IN', script: 'deva' },
   { code: 'en', native: 'English', english: 'English', intl: 'en-IN', script: 'latn' },
+  { code: 'hi', native: 'हिन्दी', english: 'Hindi', intl: 'hi-IN', script: 'deva' },
   { code: 'mr', native: 'मराठी', english: 'Marathi', intl: 'mr-IN', script: 'deva' },
   { code: 'ta', native: 'தமிழ்', english: 'Tamil', intl: 'ta-IN', script: 'taml' },
   { code: 'te', native: 'తెలుగు', english: 'Telugu', intl: 'te-IN', script: 'telu' },
@@ -26,7 +26,7 @@ export const LANGS = [
 ] as const;
 
 export type Lang = (typeof LANGS)[number]['code'];
-export const DEFAULT_LANG: Lang = 'hi';
+export const DEFAULT_LANG: Lang = 'en';
 export const LANG_CODES = LANGS.map((l) => l.code) as Lang[];
 
 const DICTS: Record<Lang, Messages> = { en, hi, mr, ta, te, bn, kn, ml, gu, pa };

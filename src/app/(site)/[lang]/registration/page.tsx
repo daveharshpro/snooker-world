@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
+import { DEFAULT_LANG, getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
 import { cleanFilters, deadlineMonths, listRegistration, statesInUse, TIERS, tierOf, type Tier, type RegEntry } from '@/lib/registration';
 import { documentCounts } from '@/lib/documents';
 import { RegistrationCard } from '@/components/RegistrationCard';
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = getT(lang);
   return {
     title: t('reg.title'), description: t('reg.intro'),
-    alternates: { canonical: `/${lang}/registration`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/registration`]), ['x-default', '/hi/registration']]) },
+    alternates: { canonical: `/${lang}/registration`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/registration`]), ['x-default', `/${DEFAULT_LANG}/registration`]]) },
   };
 }
 

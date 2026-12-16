@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { LiveNews } from '@/components/LiveNews';
 import { SocialFeed } from '@/components/SocialFeed';
-import { getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
+import { DEFAULT_LANG, getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
 import { mediaIsStale, refreshMedia } from '@/lib/media/ingest';
 import { isSocialGroup, isSocialPlatform, listSocial, socialPlatforms, SOCIAL_PLATFORMS, trendingSocial } from '@/lib/media/query';
 import { mediaLabels, PLATFORM_LABEL, toSocialCard } from '@/lib/media/tile';
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const t = getT(lang);
   return {
     title: t('nav.social'), description: t('social.intro'),
-    alternates: { canonical: `/${lang}/social`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/social`]), ['x-default', '/hi/social']]) },
+    alternates: { canonical: `/${lang}/social`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/social`]), ['x-default', `/${DEFAULT_LANG}/social`]]) },
   };
 }
 

@@ -20,7 +20,7 @@ export default async function Dashboard() {
     ['Entry windows waiting for review', counts.queue, '/admin/review'],
     ['Changes detected on live entries', counts.changed, '/admin/review'],
     ['Tournaments to confirm', counts.tq, '/admin/review'],
-    ['Live entries on the site', counts.live, '/hi/registration'],
+    ['Live entries on the site', counts.live, '/en/registration'],
     ['Official sources awaiting your URL check', counts.srcPending, '/admin/sources'],
     ['Active sources with fetch errors', counts.srcErr, '/admin/sources'],
     ['Open coverage gaps', counts.gaps, '/admin/review'],

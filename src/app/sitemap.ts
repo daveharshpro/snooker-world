@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { db } from '@/lib/db';
-import { LANG_CODES } from '@/lib/i18n';
+import { DEFAULT_LANG, LANG_CODES } from '@/lib/i18n';
 import { chapterSlugs } from '@/lib/learn/course';
 
 export const dynamic = 'force-dynamic';
@@ -12,7 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     SELECT slug, updated_at FROM tournaments WHERE verify_status IN ('verified','changed_needs_review')`;
   const pages = ['', '/registration', '/news', '/videos', '/social', '/sources', '/calendar', '/learn', ...chapterSlugs().map((c) => `/learn/${c}`)];
   return [
-    ...pages.map((p) => ({ url: `${site}/hi${p}`, alternates: alt(p), changeFrequency: 'hourly' as const })),
-    ...tours.map((t) => ({ url: `${site}/hi/tournaments/${t.slug}`, lastModified: t.updated_at, alternates: alt(`/tournaments/${t.slug}`) })),
+    ...pages.map((p) => ({ url: `${site}/${DEFAULT_LANG}${p}`, alternates: alt(p), changeFrequency: 'hourly' as const })),
+    ...tours.map((t) => ({ url: `${site}/${DEFAULT_LANG}/tournaments/${t.slug}`, lastModified: t.updated_at, alternates: alt(`/tournaments/${t.slug}`) })),
   ];
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
+import { DEFAULT_LANG, getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
 import { addDays, addMonths, isMonth, loadCalendar, monthOf, monthWeeks, today, type CalFilters } from '@/lib/cal';
 import { isTier, TIERS, type Tier } from '@/lib/registration';
 import { chosenOrg } from '@/lib/org';
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = getT(lang);
   return {
     title: t('nav.calendar'), description: t('cal.intro'),
-    alternates: { canonical: `/${lang}/calendar`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/calendar`]), ['x-default', '/hi/calendar']]) },
+    alternates: { canonical: `/${lang}/calendar`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/calendar`]), ['x-default', `/${DEFAULT_LANG}/calendar`]]) },
   };
 }
 

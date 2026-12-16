@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { LiveNews } from '@/components/LiveNews';
 import { VideoGrid } from '@/components/VideoGrid';
-import { getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
+import { DEFAULT_LANG, getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
 import { mediaIsStale, refreshMedia } from '@/lib/media/ingest';
 import { isVideoCategory, listVideos, trendingVideos } from '@/lib/media/query';
 import { mediaLabels, toVideoTile } from '@/lib/media/tile';
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const t = getT(lang);
   return {
     title: t('nav.videos'), description: t('videos.intro'),
-    alternates: { canonical: `/${lang}/videos`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/videos`]), ['x-default', '/hi/videos']]) },
+    alternates: { canonical: `/${lang}/videos`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/videos`]), ['x-default', `/${DEFAULT_LANG}/videos`]]) },
   };
 }
 
