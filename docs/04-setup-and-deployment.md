@@ -34,6 +34,7 @@ npm run db:schema                    # creates all tables
 #   psql "$DATABASE_URL" -f db/migrations/010_calendar_read.sql
 #   psql "$DATABASE_URL" -f db/migrations/011_media_terms.sql
 #   psql "$DATABASE_URL" -f db/migrations/012_live_wst.sql
+#   psql "$DATABASE_URL" -f db/migrations/013_default_english.sql
 npm run db:seed                      # sources, glossary, the 4 researched candidates, your admin login
 
 npm run dev                          # http://localhost:3000  (redirects to /hi)
@@ -269,9 +270,12 @@ for the News phase (`src/lib/translate.ts` is the single place to add them).
   the schema and data and by the jobs). The site turns prepared statements off on a `-pooler` URL
   and keeps 3 connections per function instance.
 - **Background jobs:** `.github/workflows/jobs.yml` runs `workers/index.ts --once <job>` on a
-  schedule (news and live every 5 min, detect and media every 10, tracking every 2 h, the daily
-  jobs at the same IST times as the crontab). Redis and BullMQ aren't used there. Live scores also
-  refresh on page views. GitHub turns schedules off in a repo with no commits for 60 days; re-enable
+  schedule sized for the GitHub Free plan (2,000 Actions minutes a month in a private repo): one
+  run every 2 hours at :35 UTC does news, live, detect, media and reminders; tracking is added at
+  06:35 and 18:35 UTC and the daily jobs (wst, republish, recheck, gaps) at 00:35 UTC (06:05 IST).
+  `node_modules` is cached so most runs skip `npm ci`. That's about 30-45 billed minutes a day;
+  check Settings → Billing → Usage after a few days. Redis and BullMQ aren't used there. News,
+  videos, social and live scores also refresh on page views, so the runs are only the backstop. GitHub turns schedules off in a repo with no commits for 60 days; re-enable
   them in the Actions tab. Run any job by hand from Actions → Background jobs → Run workflow.
 - **Vercel environment variables:** `SITE_URL` (the site's https address), `SESSION_SECRET`,
   `YOUTUBE_API_KEY`, plus optional `ANTHROPIC_API_KEY`, `SNOOKER_ORG_REQUESTED_BY`, `CONTACT_EMAIL`.
