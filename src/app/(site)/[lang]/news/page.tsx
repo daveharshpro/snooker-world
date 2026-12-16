@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { LiveNews } from '@/components/LiveNews';
 import { NewsGrid } from '@/components/NewsGrid';
-import { getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
+import { DEFAULT_LANG, getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
 import { newsIsStale, refreshNews } from '@/lib/news/ingest';
 import { isOrg, ORGS } from '@/lib/news/orgs';
 import { isCategory, isWhen, listNews, newsYears, PERIODS, type NewsFilter, type NewsItem } from '@/lib/news/query';
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return {
     title: t('nav.news'),
     description: t('news.intro'),
-    alternates: { canonical: `/${lang}/news`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/news`]), ['x-default', '/hi/news']]) },
+    alternates: { canonical: `/${lang}/news`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/news`]), ['x-default', `/${DEFAULT_LANG}/news`]]) },
   };
 }
 

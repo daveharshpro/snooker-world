@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/lib/db';
-import { isLang, getT } from '@/lib/i18n';
+import { DEFAULT_LANG, isLang, getT } from '@/lib/i18n';
 import { rateLimit } from '@/lib/ratelimit';
 import { channelEnabled, normaliseE164, sendEmail, sendWhatsAppTemplate } from '@/lib/alerts';
 
@@ -19,7 +19,7 @@ const Form = z.object({
 
 export async function subscribe(formData: FormData) {
   const parsed = Form.safeParse(Object.fromEntries(formData));
-  const lang = isLang(String(formData.get('lang'))) ? String(formData.get('lang')) : 'hi';
+  const lang = isLang(String(formData.get('lang'))) ? String(formData.get('lang')) : DEFAULT_LANG;
   const back = (q: string) => redirect(`/${lang}/alerts?${q}`);
   if (!parsed.success) back('error=1');
   const f = parsed.data!;

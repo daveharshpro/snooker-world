@@ -418,7 +418,7 @@ CREATE TABLE alert_subscriptions (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   channel        channel_t NOT NULL,
   address        text NOT NULL,                      -- email, E.164 phone, push endpoint
-  locale         lang_t NOT NULL DEFAULT 'hi',
+  locale         lang_t NOT NULL DEFAULT 'en',
   filters        jsonb NOT NULL DEFAULT '{}'::jsonb, -- {"region":"india","levels":["state"],"states":["IN-MH"]}
   tournament_ids uuid[] NOT NULL DEFAULT '{}',       -- per-tournament reminders
   remind_before  interval[] NOT NULL DEFAULT '{3 days, 1 day}',

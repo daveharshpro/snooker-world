@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getT, isLang, LANG_CODES } from '@/lib/i18n';
+import { DEFAULT_LANG, getT, isLang, LANG_CODES } from '@/lib/i18n';
 import { chapterMinutes, courseCounts, getCourse } from '@/lib/learn/course';
 import type { LabId } from '@/lib/learn/types';
 import { BallBadge, LEVEL_COLOR } from '@/components/learn/BallBadge';
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { ui } = getCourse(lang).course;
   return {
     title: ui.title, description: ui.metaDescription,
-    alternates: { canonical: `/${lang}/learn`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/learn`]), ['x-default', '/hi/learn']]) },
+    alternates: { canonical: `/${lang}/learn`, languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/learn`]), ['x-default', `/${DEFAULT_LANG}/learn`]]) },
   };
 }
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
+import { DEFAULT_LANG, getT, isLang, LANG_CODES, type Lang } from '@/lib/i18n';
 import { getTournament, listRegistration, relatedNews, tournamentUpdates, type TournamentUpdate } from '@/lib/registration';
 import type { T } from '@/lib/i18n';
 import { RegistrationCard, placeLabel } from '@/components/RegistrationCard';
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: tour.name,
     alternates: {
       canonical: `/${lang}/tournaments/${slug}`,
-      languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/tournaments/${slug}`]), ['x-default', `/hi/tournaments/${slug}`]]),
+      languages: Object.fromEntries([...LANG_CODES.map((l) => [l, `/${l}/tournaments/${slug}`]), ['x-default', `/${DEFAULT_LANG}/tournaments/${slug}`]]),
     },
   };
 }

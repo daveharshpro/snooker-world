@@ -1,6 +1,6 @@
 # 01 · Information architecture
 
-Status: **Approved 11 Dec 2026** · Default language: Hindi (`hi`)
+Status: **Approved 11 Dec 2026** · Default language: English (`en`) — changed from Hindi on 16 Dec 2026
 
 ## 1. URL scheme and languages
 
@@ -9,8 +9,8 @@ indexable URL with `hreflang` alternates.
 
 | Language | Prefix | Script / font |
 |---|---|---|
-| Hindi (default) | `/hi/` | Devanagari · Noto Sans/Serif Devanagari |
-| English | `/en/` | Latin · Inter / Playfair Display |
+| English (default) | `/en/` | Latin · Inter / Playfair Display |
+| Hindi | `/hi/` | Devanagari · Noto Sans/Serif Devanagari |
 | Marathi | `/mr/` | Devanagari |
 | Tamil | `/ta/` | Noto Sans Tamil |
 | Telugu | `/te/` | Noto Sans Telugu |

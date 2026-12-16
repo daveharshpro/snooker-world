@@ -10,7 +10,7 @@ Approved with two changes: the name is **Snooker World**, and "Closing Soon" sho
 
 | Path | What it is |
 |---|---|
-| `src/app/(site)/[lang]/` | Public site in 10 languages (Hindi default): Registration, tournament pages, Home, Sources & Methodology, Alerts, Search; the later tabs are placeholders |
+| `src/app/(site)/[lang]/` | Public site in 10 languages (English default): Registration, tournament pages, Home, Sources & Methodology, Alerts, Search; the later tabs are placeholders |
 | `src/app/admin/` | Admin: review queue, verify/reject, evidence, translations, sources & approved hosts, audit log, settings |
 | `src/app/api/` | `.ics` calendar files, alert confirm/unsubscribe/push |
 | `src/lib/` | Database, i18n, formatting, auth, rate limiting, calendar, alerts, translation |

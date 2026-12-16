@@ -3,7 +3,7 @@ import { DEFAULT_LANG, isLang } from '@/lib/i18n';
 import { isOrg } from '@/lib/news/orgs';
 
 /**
- * - "/" and un-prefixed public paths go to the visitor's saved language, else Hindi.
+ * - "/" and un-prefixed public paths go to the visitor's saved language, else English.
  * - Remembers the language the visitor is browsing in.
  * - Remembers the flag (WPBSA / IBSF / all) the visitor chose.
  * Admin auth is checked in the admin pages and actions themselves (server-side).

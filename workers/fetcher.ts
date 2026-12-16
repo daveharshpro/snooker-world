@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { get } from 'node:https';
 import { db } from '../src/lib/db';
 
-export const USER_AGENT = `SnookerWorldBot/0.1 (+${process.env.SITE_URL ?? 'http://localhost:3000'}/hi/sources)`;
+export const USER_AGENT = `SnookerWorldBot/0.1 (+${process.env.SITE_URL ?? 'http://localhost:3000'}/en/sources)`;
 const robotsCache = new Map<string, { rules: string[]; at: number }>();
 
 async function disallowRules(origin: string): Promise<string[]> {
