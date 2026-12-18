@@ -6,10 +6,9 @@ import './shop.css';
 
 type Tab = Category | 'all';
 
-export function ShopView({ lang, tab, t }: { lang: Lang; tab: Tab; t: T }) {
+/** Title, intro and the tab bar, shared by every shop page. */
+export function ShopHeader({ lang, tab, t }: { lang: Lang; tab: Tab | 'table-guide'; t: T }) {
   const base = `/${lang}/shop`;
-  const vendors = vendorsFor(tab);
-  const contact = process.env.CONTACT_EMAIL;
   return (
     <>
       <p className="eyebrow">{t('shop.eyebrow')}</p>
@@ -18,14 +17,26 @@ export function ShopView({ lang, tab, t }: { lang: Lang; tab: Tab; t: T }) {
 
       <nav className="news-tabs shop-tabs" aria-label={t('shop.tabs')}>
         <Link href={base} aria-current={tab === 'all' ? 'page' : undefined} data-tab="all"><span className="ball" aria-hidden="true" />{t('shop.all')}</Link>
+        <Link href={`${base}/table-guide`} aria-current={tab === 'table-guide' ? 'page' : undefined} data-tab="table-guide"><span className="ball" aria-hidden="true" />{t('shop.tableGuide')}</Link>
         {CATEGORIES.map((c) => (
           <Link key={c} href={`${base}/${c}`} aria-current={tab === c ? 'page' : undefined} data-ball={CATEGORY_STYLE[c].ball}>
             <span className="ball" aria-hidden="true" />{t(`shop.cat.${c}`)}
           </Link>
         ))}
       </nav>
+    </>
+  );
+}
 
-      {tab === 'all' ? <Overview base={base} t={t} copy={messages(lang).shop} /> : <CategoryHead cat={tab} t={t} copy={messages(lang).shop} />}
+export function ShopView({ lang, tab, t }: { lang: Lang; tab: Tab; t: T }) {
+  const base = `/${lang}/shop`;
+  const vendors = vendorsFor(tab);
+  const contact = process.env.CONTACT_EMAIL;
+  return (
+    <>
+      <ShopHeader lang={lang} tab={tab} t={t} />
+
+      {tab === 'all' ? <Overview base={base} t={t} copy={messages(lang).shop} /> : <CategoryHead cat={tab} t={t} copy={messages(lang).shop} lang={lang} />}
 
       <div className="listbar"><span>{t('shop.count', { n: vendors.length })}</span></div>
       <div className="shop-grid">
@@ -61,6 +72,11 @@ function Overview({ base, t, copy }: { base: string; t: T; copy: Copy }) {
           ))}
         </div>
       </section>
+      <Link className="panel shop-guide-cta" href={`${base}/table-guide`}>
+        <ShopArt art="table" />
+        <span><strong>{t('shop.tableGuide')}</strong><span>{t('shop.tableGuideBlurb')}</span></span>
+        <span className="btn btn-primary btn-sm" aria-hidden="true">→</span>
+      </Link>
       <ul className="shop-cats" role="list">
         {CATEGORIES.map((c) => (
           <li key={c}>
@@ -76,7 +92,7 @@ function Overview({ base, t, copy }: { base: string; t: T; copy: Copy }) {
   );
 }
 
-function CategoryHead({ cat, t, copy }: { cat: Category; t: T; copy: Copy }) {
+function CategoryHead({ cat, t, copy, lang }: { cat: Category; t: T; copy: Copy; lang: Lang }) {
   return (
     <section className="panel shop-head" aria-labelledby="cat-h">
       <div className="shop-head-art"><ShopArt art={CATEGORY_STYLE[cat].art} bare /></div>
@@ -87,6 +103,7 @@ function CategoryHead({ cat, t, copy }: { cat: Category; t: T; copy: Copy }) {
         <ul className="shop-guide">
           {copy.guide[cat].map((g) => <li key={g}>{g}</li>)}
         </ul>
+        {cat === 'tables' && <p className="shop-head-more"><Link className="btn btn-ghost btn-sm" href={`/${lang}/shop/table-guide`}>{t('shop.tableGuide')} →</Link></p>}
       </div>
     </section>
   );
