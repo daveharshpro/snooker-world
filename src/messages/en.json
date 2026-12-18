@@ -656,6 +656,9 @@
     "count": "{n} sellers",
     "disclaimer": "We list these sellers for information. We have not bought from them, and a listing is not an endorsement. Prices and details are as the seller listed them in December 2026, and may have changed. Confirm the price, stock and GST invoice before you pay.",
     "suggest": "Make or sell snooker equipment in India? Tell us and we'll add you.",
-    "suggestCta": "Suggest a seller"
+    "suggestCta": "Suggest a seller",
+    "tableGuide": "Table buying guide",
+    "tableGuideBlurb": "Every part of a snooker table explained from entry level to championship, and the professional tables we recommend.",
+    "tableGuideFallback": "This guide is in English for now. A translation is on the way."
   }
 }
