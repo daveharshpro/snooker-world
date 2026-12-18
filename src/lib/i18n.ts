@@ -35,6 +35,11 @@ export function isLang(x: string | undefined | null): x is Lang {
   return !!x && (LANG_CODES as string[]).includes(x);
 }
 
+/** The whole message file for one language, for copy that is a list rather than a string. */
+export function messages(lang: Lang): Messages {
+  return DICTS[lang] ?? DICTS.en;
+}
+
 export function langInfo(lang: Lang) {
   return LANGS.find((l) => l.code === lang)!;
 }
