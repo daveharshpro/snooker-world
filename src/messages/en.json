@@ -529,5 +529,133 @@
     "note": "Dates come from the organisers' own pages and documents. Times are in Indian Standard Time (IST).",
     "timeline": "Entry windows and tournament dates",
     "tournament": "Tournament"
+  },
+  "shop": {
+    "eyebrow": "Made and sold in India",
+    "intro": "Everything for snooker, from a single cue tip to a full-size table, with Indian makers and sellers listed first. Each card links to the seller's own page, so you can ask for a quote, check stock and buy directly.",
+    "tabs": "Parts",
+    "all": "All sellers",
+    "cat": {
+      "tables": "Tables & makers",
+      "cues": "Cues & cases",
+      "balls": "Balls",
+      "cloth": "Cloth",
+      "chalk": "Chalk & tips",
+      "lights": "Lights",
+      "accessories": "Rests, brushes & more",
+      "room": "Flooring & room",
+      "services": "Fitting & repair",
+      "online": "Buy online"
+    },
+    "catIntro": {
+      "tables": "Full-size snooker tables (12 × 6 ft) and smaller club and home tables, from Indian makers who deliver and install.",
+      "cues": "One-piece and jointed cues, from club cues to hand-made ones, plus cases to carry them.",
+      "balls": "Full snooker sets (15 reds, 6 colours and a cue ball) and single cue balls.",
+      "cloth": "Worsted snooker cloth for the bed and cushions, sold by the table or by the metre.",
+      "chalk": "Chalk, leather cue tips and the parts to fit them.",
+      "lights": "Canopy and LED lights that light the table evenly without shadows.",
+      "accessories": "Spider, cross and swan rests, scoreboards, brushes, triangles and table covers.",
+      "room": "Flooring for a snooker room or club.",
+      "services": "Delivery, installation, levelling, recovering and restoration.",
+      "online": "Large marketplaces for small parts and quick delivery, and one importer for brands with no Indian dealer."
+    },
+    "guideTitle": "Before you buy",
+    "guide": {
+      "tables": [
+        "A full-size table needs a room of about 22 × 16 ft so you can cue from every side. A 10 × 5 ft table needs about 18 × 13 ft.",
+        "Ask whether the bed is slate and how thick it is. Slate stays flat; board beds warp in humid weather.",
+        "Make sure delivery, installation and levelling are in the price, and ask who comes back if the table needs re-levelling."
+      ],
+      "cues": [
+        "Most adults play with a 57–58 inch cue of about 17–19 oz. Try a few if you can.",
+        "Ash shows the grain and is the usual choice for snooker. Maple is smoother.",
+        "A 3/4 jointed cue fits in a case and is easier to carry to clubs and tournaments."
+      ],
+      "balls": [
+        "Snooker balls are 52.5 mm. Check the size: pool balls are larger.",
+        "Fake 'Aramith' sets are common in India. Buy from an authorised distributor and ask for the import invoice.",
+        "A good set lasts years on a club table. Clean them often with a ball cleaner."
+      ],
+      "cloth": [
+        "Tournament cloth is worsted wool, around 30 oz. It plays faster and truer than felt.",
+        "Cloth has a nap that runs from the baulk end towards the black spot. Fitting it the wrong way changes how the balls run.",
+        "Have it fitted by a trained fitter. A badly stretched cloth cannot be fixed afterwards."
+      ],
+      "chalk": [
+        "Use chalk made for snooker: it grips without leaving thick marks on the cloth.",
+        "Snooker tips are 9–10 mm. Pick soft, medium or hard to match how you play.",
+        "A new tip takes a few sessions to settle. Many clubs will fit one for a small fee."
+      ],
+      "lights": [
+        "Hang the light about 1 m above the bed so the whole table is evenly lit.",
+        "LED panels run cool and cheap. Ask for a colour temperature of about 5000–6000 K.",
+        "Ask for a light sized to your table: 12 ft and 10 ft tables need different frames."
+      ],
+      "accessories": [
+        "Every table needs a spider, a cross rest and a long rest. Clubs add a swan and an extended spider.",
+        "Brush the cloth from baulk to the black spot, then iron it if the cloth allows.",
+        "A fitted cover keeps dust and sunlight off the cloth between sessions."
+      ],
+      "room": [
+        "Pick low-pile carpet or wood so players can stand firmly. Deep pile wears unevenly around the table.",
+        "Carpet tiles can be swapped one at a time where players stand most.",
+        "Keep the room dry: humidity slows the cloth and can warp wooden parts."
+      ],
+      "services": [
+        "Ask for references from clubs where the fitter has worked.",
+        "Recovering a full-size table takes most of a day. Book it outside club hours.",
+        "Get the price for cloth, cushion rubber and labour separately."
+      ],
+      "online": [
+        "Check who the seller is, not just the brand. Many listings come from third parties.",
+        "Imported items add shipping and customs at checkout, and returns can be slow.",
+        "For tables and cloth, buy from a maker or dealer who installs them."
+      ]
+    },
+    "marketTitle": "How the Indian market works",
+    "market": [
+      {
+        "h": "Most tables are made in Delhi NCR",
+        "p": "Many table makers work in Delhi (Darya Ganj, Pandav Nagar) and nearby Ghaziabad. Others are in Bengaluru, Siliguri, Hyderabad, Kochi, Amritsar, Lucknow and Kota. Most deliver and install across India."
+      },
+      {
+        "h": "Sellers list on IndiaMART",
+        "p": "Few Indian sellers run their own online shop. Most list on IndiaMART or TradeIndia and quote by phone or WhatsApp. Snooker Alley in Bengaluru is the main exception."
+      },
+      {
+        "h": "Branded parts are imported",
+        "p": "Aramith balls, Strachan cloth and branded tips and chalk come from abroad. Copies of famous brands are common, so ask for proof of authorised supply."
+      },
+      {
+        "h": "What things cost",
+        "p": "From sellers' listings: a full-size table from about ₹1.5 lakh, a ball set from about ₹9,500 to ₹31,000, a table light from ₹7,000 to ₹12,000, Taom chalk about ₹2,000, an entry-level branded cue from about ₹2,000."
+      }
+    ],
+    "kind": {
+      "distributor": "Authorised distributor",
+      "maker": "Maker",
+      "dealer": "Dealer",
+      "marketplace": "Marketplace",
+      "import": "Imported"
+    },
+    "host": {
+      "own": "Seller's website",
+      "indiamart": "IndiaMART",
+      "tradeindia": "TradeIndia",
+      "marketplace": "Marketplace"
+    },
+    "india": "India",
+    "brands": "Brands",
+    "price": "Listed price",
+    "says": "The seller says",
+    "visit": "Visit seller",
+    "visitOffer": "See this on {host}",
+    "call": "Call",
+    "address": "Address",
+    "alsoSells": "Also sells",
+    "count": "{n} sellers",
+    "disclaimer": "We list these sellers for information. We have not bought from them, and a listing is not an endorsement. Prices and details are as the seller listed them in December 2026, and may have changed. Confirm the price, stock and GST invoice before you pay.",
+    "suggest": "Make or sell snooker equipment in India? Tell us and we'll add you.",
+    "suggestCta": "Suggest a seller"
   }
 }

@@ -62,7 +62,6 @@ export default async function SiteLayout({ children, params }: { children: React
     { key: 'learn', href: L('/learn'), label: t('nav.learn') },
     { key: 'shop', href: L('/shop'), label: t('nav.shop') },
     { key: 'videos', href: L('/videos'), label: t('nav.videos') },
-    { key: 'sources', href: L('/sources'), label: t('nav.sources') },
   ];
   const bottom = ['registration', 'home', 'news', 'live'].map((k) => items.find((i) => i.key === k)!);
   const searchIcon = (
